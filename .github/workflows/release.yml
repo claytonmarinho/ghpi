@@ -52,6 +52,9 @@ jobs:
         run: npm whoami
 
       - name: Debug semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           echo "=== Git Log ==="
           git log --oneline -5
