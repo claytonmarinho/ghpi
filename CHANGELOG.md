@@ -1,3 +1,10 @@
+# 1.0.0 (2025-10-10)
+
+### Features
+
+- **core:** initial commit ([435e1e5](https://github.com/claytonmarinho/ghpi/commit/435e1e5911d20af27bf8d5d12e5c43dcbe17de94))
+- test release trigger ([d3a4322](https://github.com/claytonmarinho/ghpi/commit/d3a43226bf68746159be18d68bddd1e5203f9e13))
+
 # Changelog
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
