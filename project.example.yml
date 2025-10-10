@@ -1,0 +1,539 @@
+# SaaS Template – GitHub Project Blueprint
+# Each section corresponds to a board column / grouping in GitHub Projects (v2)
+# You can convert this file into issues using scripts or the GitHub CLI
+
+Foundation / Setup:
+  - title: Project scaffolding and base folder structure
+    description: Establish the base monorepo or folder structure separating app, admin, and backend components.
+    priority: critical
+    tags: [foundation, ops]
+    dependencies: []
+    blocks:
+      [
+        'Conventional commits & semantic-release setup',
+        'Supabase setup (migrations, seed, RLS policies)',
+        'Core Auth setup',
+        'Stripe core integration',
+        'App onboarding flow',
+        'Admin dashboard base',
+        'CI pipeline (lint, test, build)',
+      ]
+    labels: [area:foundation, type:task, priority:high]
+
+  - title: Conventional commits & semantic-release setup
+    description: Enforce conventional commits and automate versioning and changelogs using semantic-release.
+    priority: high
+    tags: [foundation, ops]
+    dependencies: ['Project scaffolding and base folder structure']
+    blocks: ['Semantic-release automation']
+    labels: [area:foundation, type:config, priority:high]
+
+  - title: Branch protection rules & CI workflows
+    description: Add branch protection, required reviews, and CI checks for tests and builds before merging.
+    priority: critical
+    tags: [ops, security]
+    labels: [area:foundation, type:config, priority:high]
+
+  - title: Unit tests & Codecov integration
+    description: Configure Jest/Vitest for unit testing and integrate with Codecov for coverage tracking.
+    priority: high
+    tags: [foundation, ops]
+    labels: [area:foundation, type:testing, priority:medium]
+
+  - title: Accessibility audit & lint rules
+    description: Add accessibility checks, ESLint rules, and a11y guidelines for components.
+    priority: medium
+    tags: [frontend, foundation]
+    labels: [area:foundation, type:task, priority:medium]
+
+  - title: Stress testing baseline
+    description: Introduce load testing using k6 or Artillery to assess system scalability.
+    priority: low
+    tags: [ops, monitoring]
+    labels: [area:foundation, type:testing, priority:low]
+
+  - title: Pentest / security scan checklist
+    description: Define periodic penetration testing or static analysis security steps.
+    priority: medium
+    tags: [security, compliance]
+    labels: [area:foundation, type:security, priority:medium]
+
+  - title: Environment variable validation
+    description: Validate environment variables using Zod or similar schema validator.
+    priority: high
+    tags: [foundation, security]
+    labels: [area:foundation, type:config, priority:medium]
+
+  - title: Error monitoring setup
+    description: Integrate error tracking with Sentry or an alternative solution.
+    priority: high
+    tags: [monitoring, ops]
+    labels: [area:foundation, type:integration, priority:medium]
+
+  - title: Internationalization (i18n) baseline
+    description: Add i18n library and define folder structure for translations.
+    priority: low
+    tags: [frontend, foundation]
+    labels: [area:foundation, type:feature, priority:low]
+
+  - title: Telemetry toggle (opt-in analytics)
+    description: Add anonymous telemetry tracking with clear opt-in consent.
+    priority: low
+    tags: [monitoring, compliance]
+    labels: [area:foundation, type:feature, priority:low]
+
+  - title: Security headers & CSP setup
+    description: Configure Content Security Policy, HSTS, and security headers for production.
+    priority: critical
+    tags: [security, ops]
+    labels: [area:foundation, type:security, priority:high]
+
+  - title: GDPR compliance framework
+    description: Implement data privacy controls, consent management, and right to be forgotten.
+    priority: critical
+    tags: [compliance, security]
+    labels: [area:foundation, type:compliance, priority:high]
+
+  - title: Privacy policy & legal pages
+    description: Create privacy policy, terms of service, and cookie policy pages with legal compliance.
+    priority: critical
+    tags: [compliance, frontend, admin]
+    dependencies: ['Project scaffolding and base folder structure']
+    blocks: ['Terms versioning system', 'User consent management']
+    labels: [area:foundation, type:compliance, priority:high]
+
+  - title: Code of conduct & community guidelines
+    description: Establish code of conduct, community guidelines, and reporting mechanisms.
+    priority: high
+    tags: [compliance, admin]
+    dependencies: ['Privacy policy & legal pages']
+    blocks: []
+    labels: [area:foundation, type:compliance, priority:medium]
+
+  - title: Infrastructure as Code (IaC)
+    description: Set up Terraform or similar for infrastructure management and environment provisioning.
+    priority: high
+    tags: [ops, foundation]
+    labels: [area:foundation, type:devops, priority:high]
+
+  - title: Secrets management
+    description: Implement secure secrets management using tools like HashiCorp Vault or AWS Secrets Manager.
+    priority: critical
+    tags: [security, ops]
+    labels: [area:foundation, type:security, priority:high]
+
+  - title: Application Performance Monitoring (APM)
+    description: Set up APM with tools like New Relic, DataDog, or similar for production monitoring.
+    priority: high
+    tags: [monitoring, ops]
+    labels: [area:foundation, type:monitoring, priority:high]
+
+  - title: Backup & disaster recovery
+    description: Implement automated backups, disaster recovery procedures, and data retention policies.
+    priority: critical
+    tags: [ops, security]
+    labels: [area:foundation, type:devops, priority:high]
+
+  - title: Rate limiting & DDoS protection
+    description: Implement API rate limiting and basic DDoS protection measures.
+    priority: medium
+    tags: [security, backend]
+    labels: [area:foundation, type:security, priority:medium]
+
+  - title: Database query optimization
+    description: Implement query monitoring, indexing strategy, and database performance optimization.
+    priority: medium
+    tags: [backend, monitoring]
+    labels: [area:foundation, type:performance, priority:medium]
+
+  - title: CDN & asset optimization
+    description: Configure CDN, image optimization, and static asset delivery optimization.
+    priority: medium
+    tags: [frontend, ops]
+    labels: [area:foundation, type:performance, priority:medium]
+
+Backend / API Layer:
+  - title: Supabase setup (migrations, seed, RLS policies)
+    description: Configure Supabase with remote migrations, seeding scripts, and Row Level Security policies.
+    priority: critical
+    tags: [backend, foundation]
+    labels: [area:backend, type:config, priority:high]
+
+  - title: Supabase email templates customization
+    description: Allow branded customization of Supabase email templates.
+    priority: medium
+    tags: [backend, frontend]
+    labels: [area:backend, type:feature, priority:medium]
+
+  - title: Feature configuration system (Plans vs Features)
+    description: Create a backend feature toggle system to control features by plan or workspace.
+    priority: high
+    tags: [backend, billing]
+    labels: [area:backend, type:feature, priority:high]
+
+  - title: Configurable AI integrations
+    description: Support AI provider configurations (e.g., OpenAI, Anthropic) through admin UI or ENV.
+    priority: medium
+    tags: [backend, admin]
+    labels: [area:backend, type:integration, priority:medium]
+
+  - title: Integrations framework (webhooks, external apps)
+    description: Base structure for adding third-party integrations like Slack, GitHub, etc.
+    priority: medium
+    tags: [backend, ops]
+    labels: [area:backend, type:feature, priority:medium]
+
+  - title: Backend performance & caching review
+    description: Introduce query caching, indexing, and response optimization.
+    priority: medium
+    tags: [backend, monitoring]
+    labels: [area:backend, type:task, priority:medium]
+
+  - title: Logging and monitoring baseline
+    description: Centralize structured logging and metrics collection.
+    priority: high
+    tags: [backend, monitoring, ops]
+    labels: [area:backend, type:task, priority:medium]
+
+  - title: Webhook system & event streaming
+    description: Implement webhook infrastructure for third-party integrations and real-time events.
+    priority: medium
+    tags: [backend, ops]
+    labels: [area:backend, type:feature, priority:medium]
+
+  - title: API versioning & deprecation strategy
+    description: Implement API versioning, backward compatibility, and graceful deprecation.
+    priority: medium
+    tags: [backend, ops]
+    labels: [area:backend, type:config, priority:medium]
+
+  - title: Legal document API & storage
+    description: Backend API for managing legal documents, versioning, and consent tracking with audit trails.
+    priority: high
+    tags: [backend, compliance]
+    dependencies:
+      [
+        'Supabase setup (migrations, seed, RLS policies)',
+        'Terms versioning system',
+      ]
+    blocks: ['User consent management', 'Legal document tracking']
+    labels: [area:backend, type:feature, priority:high]
+
+  - title: Consent audit & compliance reporting
+    description: Backend system for tracking consent changes, generating compliance reports, and audit trails.
+    priority: medium
+    tags: [backend, compliance, monitoring]
+    dependencies: ['Legal document API & storage', 'User consent management']
+    blocks: []
+    labels: [area:backend, type:feature, priority:medium]
+
+Authentication & Authorization:
+  - title: Core Auth setup
+    description: Implement email/password, magic link, and OAuth authentication.
+    priority: critical
+    tags: [auth, security]
+    labels: [area:auth, type:feature, priority:high]
+
+  - title: Configurable Auth options via Admin
+    description: Allow enabling/disabling login methods (email, OAuth, SSO) per workspace in Admin.
+    priority: high
+    tags: [auth, admin]
+    labels: [area:auth, type:feature, priority:high]
+
+  - title: SSO / SAML / Google Workspace login
+    description: Add enterprise SSO options using SAML or Google Workspace integration.
+    priority: medium
+    tags: [auth, security]
+    labels: [area:auth, type:integration, priority:medium]
+
+  - title: Supabase RLS review
+    description: Review RLS to ensure isolation between users, teams, and workspaces.
+    priority: high
+    tags: [auth, security, backend]
+    labels: [area:auth, type:security, priority:medium]
+
+  - title: Role-based access control (RBAC)
+    description: Implement roles and permissions management for different user types.
+    priority: critical
+    tags: [auth, security]
+    labels: [area:auth, type:feature, priority:high]
+
+  - title: Session management & refresh tokens
+    description: Add refresh token handling and automatic reauthentication flow.
+    priority: high
+    tags: [auth, security]
+    labels: [area:auth, type:security, priority:medium]
+
+Billing / Monetization:
+  - title: Stripe core integration
+    description: Integrate Stripe checkout, webhooks, and subscription lifecycle handling.
+    priority: critical
+    tags: [billing, backend]
+    labels: [area:billing, type:integration, priority:high]
+
+  - title: Stripe plans configuration
+    description: Define plans (Free, Pro, Business) and sync them with the backend.
+    priority: high
+    tags: [billing, backend]
+    labels: [area:billing, type:config, priority:medium]
+
+  - title: Plans vs Features backend enforcement
+    description: Enforce plan limits and feature access based on subscription.
+    priority: critical
+    tags: [billing, backend]
+    labels: [area:billing, type:feature, priority:high]
+
+  - title: Billing page in app
+    description: Create UI for subscription management and invoices.
+    priority: high
+    tags: [billing, frontend]
+    labels: [area:billing, type:feature, priority:medium]
+
+  - title: Coupons / trials / proration
+    description: Add support for discounts, free trials, and prorated billing adjustments.
+    priority: low
+    tags: [billing, backend]
+    labels: [area:billing, type:feature, priority:low]
+
+  - title: Cookies consent banner
+    description: Implement cookie banner for consent and compliance (GDPR/LGPD).
+    priority: medium
+    tags: [billing, compliance, frontend]
+    labels: [area:billing, type:security, priority:medium]
+
+  - title: Google Analytics integration
+    description: Add Google Analytics tracking with privacy-safe consent handling.
+    priority: low
+    tags: [billing, monitoring, compliance]
+    labels: [area:billing, type:integration, priority:low]
+
+Frontend / App:
+  - title: App onboarding flow
+    description: Implement guided onboarding for workspace creation and setup.
+    priority: critical
+    tags: [frontend, auth]
+    labels: [area:frontend, type:feature, priority:high]
+
+  - title: App Workspaces
+    description: Enable creation and switching between multiple workspaces.
+    priority: critical
+    tags: [frontend, auth]
+    labels: [area:frontend, type:feature, priority:high]
+
+  - title: App Workspace → Projects
+    description: Manage projects within a workspace context.
+    priority: critical
+    tags: [frontend, auth]
+    labels: [area:frontend, type:feature, priority:high]
+
+  - title: App Workspace → Team
+    description: Invite and manage team members.
+    priority: high
+    tags: [frontend, auth]
+    labels: [area:frontend, type:feature, priority:high]
+
+  - title: App Workspace → Integrations
+    description: Connect and manage external integrations.
+    priority: medium
+    tags: [frontend, backend]
+    labels: [area:frontend, type:feature, priority:medium]
+
+  - title: App Search helper
+    description: Add global search across projects, workspaces, and users.
+    priority: medium
+    tags: [frontend, backend]
+    labels: [area:frontend, type:feature, priority:medium]
+
+  - title: App Notifications
+    description: Implement real-time and in-app notifications system.
+    priority: medium
+    tags: [frontend, backend]
+    labels: [area:frontend, type:feature, priority:medium]
+
+  - title: App Account settings
+    description: User account and preferences management page.
+    priority: high
+    tags: [frontend, auth]
+    labels: [area:frontend, type:feature, priority:medium]
+
+  - title: Global UI components library
+    description: Build a shared component library for consistent UI patterns.
+    priority: high
+    tags: [frontend, foundation]
+    labels: [area:frontend, type:task, priority:high]
+
+  - title: Dark/light theme support
+    description: Implement theme switching and persist user preference.
+    priority: low
+    tags: [frontend]
+    labels: [area:frontend, type:design, priority:low]
+
+  - title: Frontend performance optimization
+    description: Add lazy loading, bundle splitting, and image optimization.
+    priority: medium
+    tags: [frontend, ops]
+    labels: [area:frontend, type:task, priority:medium]
+
+  - title: Progressive Web App (PWA) features
+    description: Add PWA capabilities, offline support, and mobile app-like experience.
+    priority: medium
+    tags: [frontend, ops]
+    labels: [area:frontend, type:feature, priority:medium]
+
+  - title: User feedback & support system
+    description: Implement in-app feedback, support ticket system, and user communication tools.
+    priority: medium
+    tags: [frontend, admin]
+    labels: [area:frontend, type:feature, priority:medium]
+
+  - title: A/B testing framework
+    description: Set up A/B testing infrastructure for feature flags and experimentation.
+    priority: low
+    tags: [frontend, monitoring]
+    labels: [area:frontend, type:feature, priority:low]
+
+  - title: Legal document display system
+    description: Frontend system to display current and historical versions of terms, privacy policy, and legal documents.
+    priority: high
+    tags: [frontend, compliance]
+    dependencies:
+      ['Privacy policy & legal pages', 'Global UI components library']
+    blocks: []
+    labels: [area:frontend, type:feature, priority:medium]
+
+  - title: User consent UI & workflows
+    description: User interface for accepting/rejecting terms, managing consent preferences, and handling re-consent prompts.
+    priority: high
+    tags: [frontend, compliance, auth]
+    dependencies: ['User consent management', 'Core Auth setup']
+    blocks: []
+    labels: [area:frontend, type:feature, priority:high]
+
+Admin Panel:
+  - title: Admin dashboard base
+    description: Core Admin structure with authentication and role-based access.
+    priority: critical
+    tags: [admin, auth, security]
+    labels: [area:admin, type:feature, priority:high]
+
+  - title: Custom themes via Admin
+    description: Enable UI color, logo, and style overrides per tenant.
+    priority: medium
+    tags: [admin, frontend]
+    labels: [area:admin, type:feature, priority:medium]
+
+  - title: Admin → Landing page theme editor
+    description: Allow editing of landing page themes directly from Admin.
+    priority: medium
+    tags: [admin, frontend]
+    labels: [area:admin, type:design, priority:medium]
+
+  - title: Admin → Email theme editor
+    description: Enable customization of email templates.
+    priority: medium
+    tags: [admin, backend]
+    labels: [area:admin, type:design, priority:medium]
+
+  - title: Manage integrations & API keys via Admin
+    description: View, configure, and revoke integration API keys.
+    priority: medium
+    tags: [admin, backend, security]
+    labels: [area:admin, type:feature, priority:medium]
+
+  - title: Monitor tenants and usage metrics
+    description: Display tenant-level analytics, activity, and billing info.
+    priority: low
+    tags: [admin, monitoring]
+    labels: [area:admin, type:feature, priority:low]
+
+  - title: Analytics & reporting dashboard
+    description: Implement business metrics, user analytics, and revenue reporting dashboards.
+    priority: medium
+    tags: [admin, monitoring]
+    labels: [area:admin, type:feature, priority:medium]
+
+  - title: Customer success metrics
+    description: Track user engagement, feature adoption, and customer health scores.
+    priority: medium
+    tags: [admin, monitoring]
+    labels: [area:admin, type:analytics, priority:medium]
+
+  - title: Terms versioning system
+    description: Admin interface to create, version, and manage terms of service, privacy policy, and legal documents.
+    priority: high
+    tags: [admin, compliance, backend]
+    dependencies: ['Privacy policy & legal pages', 'Admin dashboard base']
+    blocks: ['User consent management', 'Legal document tracking']
+    labels: [area:admin, type:feature, priority:high]
+
+  - title: User consent management
+    description: System for users to accept/reject new terms, track consent history, and handle re-consent workflows.
+    priority: high
+    tags: [admin, compliance, backend, frontend]
+    dependencies: ['Terms versioning system', 'Core Auth setup']
+    blocks: []
+    labels: [area:admin, type:feature, priority:high]
+
+  - title: Legal document tracking
+    description: Track which users have accepted which versions of terms, privacy policy, and other legal documents.
+    priority: medium
+    tags: [admin, compliance, backend]
+    dependencies: ['Terms versioning system', 'User consent management']
+    blocks: []
+    labels: [area:admin, type:feature, priority:medium]
+
+CI/CD:
+  - title: CI pipeline (lint, test, build)
+    description: Add GitHub Actions or similar CI workflow to automate tests and builds.
+    priority: critical
+    tags: [ops, foundation]
+    labels: [area:ci-cd, type:task, priority:high]
+
+  - title: CD setup (Vercel + Supabase deploy)
+    description: Automate deployment for frontend and backend environments.
+    priority: critical
+    tags: [ops, foundation]
+    labels: [area:ci-cd, type:task, priority:high]
+
+  - title: Automated e2e testing
+    description: Add Playwright or Cypress for end-to-end testing in CI.
+    priority: medium
+    tags: [ops, frontend]
+    labels: [area:ci-cd, type:testing, priority:medium]
+
+  - title: Semantic-release automation
+    description: Automatically tag and release versions after CI passes.
+    priority: medium
+    tags: [ops, foundation]
+    labels: [area:ci-cd, type:config, priority:medium]
+
+Documentation:
+  - title: Developer docs
+    description: Document environment setup, scripts, and conventions.
+    priority: high
+    tags: [foundation, ops]
+    labels: [area:docs, type:task, priority:high]
+
+  - title: API & integration docs
+    description: Document API endpoints, authentication, and integration workflows.
+    priority: medium
+    tags: [backend, ops]
+    labels: [area:docs, type:task, priority:medium]
+
+  - title: User onboarding documentation
+    description: Create end-user guides and quick start tutorials.
+    priority: medium
+    tags: [frontend, admin]
+    labels: [area:docs, type:task, priority:medium]
+
+  - title: Admin usage guide
+    description: Document how to use Admin features and manage tenants.
+    priority: medium
+    tags: [admin, ops]
+    labels: [area:docs, type:task, priority:medium]
+
+  - title: Contribution guidelines
+    description: Add contributing.md, code of conduct, and PR templates.
+    priority: low
+    tags: [foundation, ops]
+    labels: [area:docs, type:task, priority:low]
