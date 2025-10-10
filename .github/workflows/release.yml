@@ -51,6 +51,15 @@ jobs:
       - name: Verify npm authentication
         run: npm whoami
 
+      - name: Debug semantic-release
+        run: |
+          echo "=== Git Log ==="
+          git log --oneline -5
+          echo "=== Package.json version ==="
+          cat package.json | grep version
+          echo "=== Running semantic-release in dry-run mode ==="
+          npx semantic-release --dry-run
+
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}

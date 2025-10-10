@@ -6,6 +6,7 @@
       "prerelease": true
     }
   ],
+  "repositoryUrl": "https://github.com/claytonmarinho/ghpi.git",
   "plugins": [
     [
       "@semantic-release/commit-analyzer",
