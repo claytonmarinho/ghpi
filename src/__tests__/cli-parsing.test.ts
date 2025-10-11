@@ -122,6 +122,54 @@ describe('CLI Argument Parsing', () => {
       expect(parsed.debug).toBe('true');
     });
 
+    test('should parse token argument', () => {
+      const args = [
+        'create',
+        '--owner',
+        'testuser',
+        '--repo',
+        'testrepo',
+        '--token',
+        'ghp_test123',
+      ];
+      const parsed = parseArgs(args);
+
+      expect(parsed.mode).toBe('creation');
+      expect(parsed.owner).toBe('testuser');
+      expect(parsed.repo).toBe('testrepo');
+      expect(parsed.token).toBe('ghp_test123');
+    });
+
+    test('should parse token with all other arguments', () => {
+      const args = [
+        'create',
+        '--owner',
+        'testuser',
+        '--repo',
+        'testrepo',
+        '--yaml',
+        'project.yml',
+        '--projectName',
+        'Test Project',
+        '--token',
+        'ghp_test123',
+        '--dry-run',
+        'true',
+        '--debug',
+        'true',
+      ];
+      const parsed = parseArgs(args);
+
+      expect(parsed.mode).toBe('creation');
+      expect(parsed.owner).toBe('testuser');
+      expect(parsed.repo).toBe('testrepo');
+      expect(parsed.yaml).toBe('project.yml');
+      expect(parsed.projectName).toBe('Test Project');
+      expect(parsed.token).toBe('ghp_test123');
+      expect(parsed.dryRun).toBe('true');
+      expect(parsed.debug).toBe('true');
+    });
+
     test('should handle legacy mode flags', () => {
       const args = [
         '--mode',
@@ -223,6 +271,34 @@ describe('CLI Argument Parsing', () => {
       expect(owner).toBe('cliuser');
       expect(repo).toBe('clirepo');
       expect(upsertIssues).toBe(true);
+    });
+
+    test('should prioritize CLI token over environment token', () => {
+      process.env.GITHUB_TOKEN = 'env_token_123';
+
+      const cliArgs = {
+        token: 'cli_token_456',
+      };
+
+      const githubToken =
+        cliArgs.token !== undefined
+          ? cliArgs.token
+          : process.env['GITHUB_TOKEN'] || '';
+
+      expect(githubToken).toBe('cli_token_456');
+    });
+
+    test('should fallback to environment token when CLI token not provided', () => {
+      process.env.GITHUB_TOKEN = 'env_token_123';
+
+      const cliArgs = {};
+
+      const githubToken =
+        cliArgs.token !== undefined
+          ? cliArgs.token
+          : process.env['GITHUB_TOKEN'] || '';
+
+      expect(githubToken).toBe('env_token_123');
     });
   });
 

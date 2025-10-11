@@ -8,6 +8,9 @@
 
 A Node package that imports issues from a YAML file into a GitHub repository using the GitHub API. Perfect for creating GitHub projects from templates, converting project blueprints into actionable issues, and updating existing projects with new tasks.
 
+> ⚠️ **Hybrid Approach**  
+> This tool uses REST API for issue management and GraphQL for Projects v2 functionality, providing the best of both worlds.
+
 > ⚠️ **EXPERIMENTAL**  
 > This project was created as a testing experiment using Claude Sonnet 4.5. It is not very well tested yet, so please use cautiously, especially when trying to update existing projects. I recommend trying it first in personal projects or accounts.
 
@@ -30,6 +33,7 @@ cp project.example.yml project.yml # copy the example SaaS blueprint project and
 GITHUB_USERNAME=myusername \
 GITHUB_YAML_FILE=project.yml \
 GITHUB_PROJECT_NAME="Acme Project" \
+GITHUB_TOKEN=my-gh-token \
 GITHUB_REPO="my-repo" \
   npx ghpi create
 
@@ -37,9 +41,90 @@ GITHUB_REPO="my-repo" \
 npx ghpi create \
   --owner myusername \
   --repo my-repo \
+  --token my-gh-token
   --yaml project.yml \
   --projectName "Acme Project"
 ```
+
+## 📋 Requirements
+
+### **System Requirements**
+
+- **Node.js**: Version 22.0.0 or higher
+- **npm**: Version 8.0.0 or higher (or pnpm/yarn)
+- **Git**: For version control and repository access
+
+### **GitHub Requirements**
+
+#### **Personal Access Token**
+
+You need a GitHub Personal Access Token with the following scopes:
+
+| Scope       | Required           | Description                                             |
+| ----------- | ------------------ | ------------------------------------------------------- |
+| `repo`      | ✅ **Required**    | Full access to repositories (create/read/update issues) |
+| `project`   | ✅ **Required**    | Access to GitHub Projects v2 (create/manage projects)   |
+| `write:org` | ⚠️ **Conditional** | Required only if using organization projects            |
+
+#### **Repository Access**
+
+- **Owner permissions**: You must have write access to the target repository
+- **Organization projects**: Admin access required for organization-owned projects
+- **Personal projects**: Owner access required for personal repositories
+
+#### **Project Permissions**
+
+- **Create projects**: Requires `project` scope and repository write access
+- **Update projects**: Requires `project` scope and project admin access
+- **Add issues to projects**: Requires both `repo` and `project` scopes
+
+### **File Requirements**
+
+#### **YAML File**
+
+- **Format**: Valid YAML syntax
+- **Structure**: Must follow the [YAML format specification](docs/yaml-format.md)
+- **Encoding**: UTF-8 encoding recommended
+- **Size**: No hard limit, but very large files may hit API rate limits
+
+#### **Environment Configuration**
+
+- **`.env` file**: Optional, but recommended for security
+- **Environment variables**: Can be set in shell or CI/CD systems
+- **CLI arguments**: Can override environment variables
+
+### **Network Requirements**
+
+- **Internet connection**: Required for GitHub API access
+- **HTTPS**: All GitHub API calls use HTTPS
+- **Rate limits**: GitHub API has rate limits (5000 requests/hour for authenticated users)
+- **Firewall**: Ensure outbound HTTPS connections to `api.github.com` are allowed
+
+### **Development Requirements** (for contributors)
+
+- **TypeScript**: Version 5.9.3 or higher
+- **Jest**: For running tests
+- **ESLint**: For code linting
+- **Prettier**: For code formatting
+- **GitHub CLI**: Optional, for project linking
+
+### **Troubleshooting Requirements**
+
+If you encounter issues, ensure you have:
+
+1. **Valid GitHub token** with correct scopes
+2. **Repository write permissions**
+3. **Project permissions** (for project operations)
+4. **Valid YAML file** with correct syntax
+5. **Network connectivity** to GitHub API
+6. **Sufficient API rate limit** remaining
+
+### **Security Requirements**
+
+- **Token security**: Never commit tokens to version control
+- **Environment variables**: Use `.env` files or secure environment variable storage
+- **Repository access**: Only use tokens with minimal required permissions
+- **Audit logs**: Monitor GitHub API usage in your account settings
 
 ## The import YAML format
 
@@ -52,7 +137,7 @@ npx ghpi create \
 | **GitHub Owner**  | `GITHUB_OWNER`        | `--owner`        | -       | true     | GitHub username or organization           |
 | **Repository**    | `GITHUB_REPO`         | `--repo`         | -       | true     | GitHub repository name                    |
 | **YAML File**     | `GITHUB_YAML_FILE`    | `--yaml`         | -       | true     | Path to your YAML file                    |
-| **GitHub Token**  | `GITHUB_TOKEN`        | -                | -       | true     | GitHub personal access token              |
+| **GitHub Token**  | `GITHUB_TOKEN`        | `--token`        | -       | true     | GitHub personal access token              |
 | **Project Name**  | `GITHUB_PROJECT_NAME` | `--projectName`  | -       | true     | Project name (required for creation mode) |
 | **Project ID**    | `GITHUB_PROJECT_ID`   | `--projectId`    | -       | true     | Project ID (required for update mode)     |
 | **Dry Run**       | `DRY_RUN`             | `--dry-run`      | `false` | -        | Test mode without making changes          |
@@ -68,7 +153,7 @@ Use dry run mode to verify that you have all the necessary permissions from GitH
 npx ghpi dry-run
 
 # Or using direct command
-npx ghpi create --owner myusername --repo my-repo --yaml project.yml --projectName "Acme Project" --dry-run true
+npx ghpi create --owner myusername --repo my-repo --yaml project.yml --token my-gh-token --projectName "Acme Project" --dry-run true
 ```
 
 **Finding Your Project ID:**

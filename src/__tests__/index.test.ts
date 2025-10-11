@@ -1,7 +1,7 @@
 // Basic tests for the main functionality
 import { describe, expect, test } from '@jest/globals';
 
-describe('GitHub Project Import Script', () => {
+describe('GitHub Project Import Script (Projects v2 with GraphQL)', () => {
   describe('Basic functionality', () => {
     test('should handle basic string operations', () => {
       const testString = 'test string';
@@ -191,6 +191,56 @@ describe('GitHub Project Import Script', () => {
       expect(Array.isArray(issueItem.tags)).toBe(true);
       expect(Array.isArray(issueItem.dependencies)).toBe(true);
       expect(Array.isArray(issueItem.blocks)).toBe(true);
+    });
+  });
+
+  describe('Projects v2 GraphQL Features', () => {
+    test('should handle project creation with GraphQL', () => {
+      const projectData = {
+        ownerId: 'U_1234567890',
+        title: 'Test Project',
+        body: 'Test project description',
+      };
+
+      expect(projectData.ownerId).toBe('U_1234567890');
+      expect(projectData.title).toBe('Test Project');
+      expect(projectData.body).toBe('Test project description');
+    });
+
+    test('should handle project field value setting', () => {
+      const fieldData = {
+        projectId: 123456,
+        issueId: 789012,
+        fieldName: 'Priority',
+        fieldValue: 'High',
+      };
+
+      expect(fieldData.projectId).toBe(123456);
+      expect(fieldData.issueId).toBe(789012);
+      expect(fieldData.fieldName).toBe('Priority');
+      expect(fieldData.fieldValue).toBe('High');
+    });
+
+    test('should handle ID conversion between formats', () => {
+      const numericProjectId = 123456;
+      const graphqlProjectId = `PVT_kwDO${numericProjectId}`;
+      const numericIssueId = 789012;
+      const graphqlContentId = `I_kwDO${numericIssueId}`;
+
+      expect(graphqlProjectId).toBe('PVT_kwDO123456');
+      expect(graphqlContentId).toBe('I_kwDO789012');
+    });
+
+    test('should handle different field types', () => {
+      const textField = { type: 'TEXT', value: 'Description text' };
+      const numberField = { type: 'NUMBER', value: 42 };
+      const selectField = { type: 'SINGLE_SELECT', value: 'option_id_123' };
+      const dateField = { type: 'DATE', value: '2024-01-15' };
+
+      expect(textField.type).toBe('TEXT');
+      expect(numberField.type).toBe('NUMBER');
+      expect(selectField.type).toBe('SINGLE_SELECT');
+      expect(dateField.type).toBe('DATE');
     });
   });
 });

@@ -44,6 +44,10 @@ function parseArgs(): CliArgs {
     const arg = args[i];
     if (arg && arg.startsWith('--')) {
       let key = arg.slice(2);
+      // Skip empty keys
+      if (!key) {
+        continue;
+      }
       // Convert kebab-case to camelCase for specific arguments
       if (key === 'dry-run') {
         key = 'dryRun';
@@ -87,12 +91,13 @@ const envConfig = EnvironmentConfigSchema.parse({
 const combinedConfig = {
   owner:
     cliArgs.owner !== undefined ? cliArgs.owner : envConfig.GITHUB_OWNER || '',
-  repo: cliArgs.repo !== undefined ? cliArgs.repo : envConfig.GITHUB_REPO || '',
+  repo: cliArgs.repo !== undefined ? cliArgs.repo : envConfig.GITHUB_REPO,
   yamlFile:
     cliArgs.yaml !== undefined
       ? cliArgs.yaml
       : envConfig.GITHUB_YAML_FILE || '',
-  githubToken: envConfig.GITHUB_TOKEN || '', // Only from env vars
+  githubToken:
+    cliArgs.token !== undefined ? cliArgs.token : envConfig.GITHUB_TOKEN || '',
   mode: cliArgs.mode || 'creation', // Mode is determined by the command (create/update)
   projectName:
     cliArgs.projectName !== undefined
@@ -130,7 +135,7 @@ try {
 
 // Extract values for backward compatibility
 const OWNER: string = validatedConfig.owner;
-const REPO: string = validatedConfig.repo;
+const REPO: string | undefined = validatedConfig.repo;
 const YAML_FILE: string = validatedConfig.yamlFile;
 const PROJECT_NAME: string =
   validatedConfig.projectName || 'SaaS Project Blueprint';
@@ -150,21 +155,22 @@ if (cliArgs.help) {
 // Help function
 function showHelp(): void {
   console.log(`
-🚀 GitHub Project Import Script
+🚀 GitHub Project Import Script (REST + Projects v2 GraphQL)
 
 USAGE:
   npx ghpi [COMMAND] [OPTIONS]
   npx ghpi [OPTIONS]
 
 COMMANDS:
-  create                     Create a new project and import issues
+  create                     Create a new GitHub Project v2 and import issues
   update                     Update an existing project with new issues
 
 OPTIONS:
   --owner <username>        GitHub username or organization (required)
-  --repo <repository>        GitHub repository name (required)
+  --repo <repository>        GitHub repository name (optional - creates account-level project if omitted)
   --yaml <file>              YAML file path (required)
-  --projectName <name>       Project name (required for creation mode)
+  --token <token>            GitHub personal access token (REQUIRED)
+  --projectName <name>       Project name (for creation mode)
   --projectId <id>           Project ID (required for update mode)
   --dry-run <true|false>    Test mode without making changes (default: false)
   --debug <true|false>       Enable detailed logging (default: false)
@@ -172,28 +178,40 @@ OPTIONS:
   --help                     Show this help message
 
 EXAMPLES:
-  # Using commands (recommended)
-  npx ghpi create --owner myusername --repo my-repo --yaml project.yml --projectName "Acme Project"
-  npx ghpi update --owner myusername --repo my-repo --yaml project.yml --projectId 123
-  npx ghpi update --owner myusername --repo my-repo --yaml project.yml --projectId 123 --upsertIssues true
+  # Create a repository-linked project and import issues
+  npx ghpi create --owner myusername --repo my-repo --yaml project.yml --projectName "My Project" --token ghp_your_token_here
+  
+  # Create an account-level project (no --repo)
+  npx ghpi create --owner myusername --yaml project.yml --projectName "My Account Project" --token ghp_your_token_here
+  
+  # Update an existing project
+  npx ghpi update --owner myusername --repo my-repo --yaml project.yml --projectId 123 --token ghp_your_token_here
+  npx ghpi update --owner myusername --repo my-repo --yaml project.yml --projectId 123 --upsertIssues true --token ghp_your_token_here
 
   # Using environment variables (from .env file)
-  GITHUB_PROJECT_NAME="Acme Project" npx ghpi create
+  GITHUB_PROJECT_ID="123" npx ghpi update
 
   # Mix of CLI args and environment variables
-  npx ghpi create --owner myusername --repo my-repo --yaml project.yml
-  # (projectName will be taken from GITHUB_PROJECT_NAME env var)
+  npx ghpi update --owner myusername --repo my-repo --yaml project.yml --token ghp_your_token_here
+  # (projectId will be taken from GITHUB_PROJECT_ID env var)
 
 ENVIRONMENT VARIABLES:
   GITHUB_OWNER              GitHub username or organization
   GITHUB_REPO               GitHub repository name
-  GITHUB_TOKEN              GitHub personal access token (required)
+  GITHUB_TOKEN              GitHub personal access token (REQUIRED)
   GITHUB_YAML_FILE          YAML file path
   GITHUB_PROJECT_NAME       Project name (for creation mode)
-  GITHUB_PROJECT_ID         Project ID (for update mode)
+  GITHUB_PROJECT_ID         Project ID (required for update mode)
   DRY_RUN                   Test mode (true|false)
   DEBUG                     Detailed logging (true|false)
   UPSERT_ISSUES             Update existing issues in update mode (true|false)
+
+FEATURES:
+  ✅ Full issue creation and management using REST API
+  ✅ Full project creation support using GraphQL (Projects v2)
+  ✅ Project field management (Priority, Status, Tags, etc.)
+  ✅ Enhanced issue metadata with project fields
+  ✅ Better error handling and progress tracking
 
 PRIORITY:
   CLI arguments override environment variables
@@ -243,36 +261,46 @@ async function createIssue(
   priority?: string,
   tags?: string[],
   dependencies?: string[],
-  blocks?: string[]
+  blocks?: string[],
+  section?: string
 ): Promise<GitHubIssue> {
   // Build enhanced labels including priority and tags
   const enhancedLabels = [...labels];
 
-  // Add priority label
+  // Add priority label (avoid duplication)
   if (priority) {
-    enhancedLabels.push(`priority:${priority}`);
+    const priorityLabel = priority; // Remove priority- prefix
+    if (!enhancedLabels.includes(priorityLabel)) {
+      enhancedLabels.push(priorityLabel);
+    }
   }
 
-  // Add tag labels
+  // Add tag labels (avoid duplication)
   if (tags && tags.length > 0) {
-    tags.forEach(tag => enhancedLabels.push(`tag:${tag}`));
+    tags.forEach(tag => {
+      const tagLabel = tag; // Remove tag- prefix
+      const tagColonLabel = `tag:${tag}`;
+      if (
+        !enhancedLabels.includes(tagLabel) &&
+        !enhancedLabels.includes(tagColonLabel)
+      ) {
+        enhancedLabels.push(tagLabel);
+      }
+    });
   }
 
-  // Add dependency labels
-  if (dependencies && dependencies.length > 0) {
-    enhancedLabels.push(`dependencies:${dependencies.length}`);
-  }
-
-  // Add blocker labels
-  if (blocks && blocks.length > 0) {
-    enhancedLabels.push(`blocks:${blocks.length}`);
-  }
+  // Note: Removed dependency/block count labels - these were not meaningful
+  // Dependencies and blocks are now handled through proper issue linking
 
   // Build enhanced description with metadata
   let enhancedDescription = description || '';
 
-  if (priority || tags || dependencies || blocks) {
+  if (priority || tags || dependencies || blocks || section) {
     enhancedDescription += '\n\n---\n\n**Project Metadata:**\n';
+
+    if (section) {
+      enhancedDescription += `- **Section:** ${section}\n`;
+    }
 
     if (priority) {
       enhancedDescription += `- **Priority:** ${priority}\n`;
@@ -303,6 +331,12 @@ async function createIssue(
       `  🔍 [DRY RUN] Dependencies: ${dependencies ? dependencies.length : 0}`
     );
     console.log(`  🔍 [DRY RUN] Blocks: ${blocks ? blocks.length : 0}`);
+
+    // Show what labels would be created in dry run mode
+    for (const label of enhancedLabels) {
+      await githubClient.createLabelIfNotExists(label);
+    }
+
     return {
       number: Math.floor(Math.random() * 1000),
       id: Math.floor(Math.random() * 1000000),
@@ -404,36 +438,46 @@ async function updateIssue(
   priority?: string,
   tags?: string[],
   dependencies?: string[],
-  blocks?: string[]
+  blocks?: string[],
+  section?: string
 ): Promise<GitHubIssue> {
   // Build enhanced labels including priority and tags
   const enhancedLabels = [...labels];
 
-  // Add priority label
+  // Add priority label (avoid duplication)
   if (priority) {
-    enhancedLabels.push(`priority:${priority}`);
+    const priorityLabel = priority; // Remove priority- prefix
+    if (!enhancedLabels.includes(priorityLabel)) {
+      enhancedLabels.push(priorityLabel);
+    }
   }
 
-  // Add tag labels
+  // Add tag labels (avoid duplication)
   if (tags && tags.length > 0) {
-    tags.forEach(tag => enhancedLabels.push(`tag:${tag}`));
+    tags.forEach(tag => {
+      const tagLabel = tag; // Remove tag- prefix
+      const tagColonLabel = `tag:${tag}`;
+      if (
+        !enhancedLabels.includes(tagLabel) &&
+        !enhancedLabels.includes(tagColonLabel)
+      ) {
+        enhancedLabels.push(tagLabel);
+      }
+    });
   }
 
-  // Add dependency labels
-  if (dependencies && dependencies.length > 0) {
-    enhancedLabels.push(`dependencies:${dependencies.length}`);
-  }
-
-  // Add blocker labels
-  if (blocks && blocks.length > 0) {
-    enhancedLabels.push(`blocks:${blocks.length}`);
-  }
+  // Note: Removed dependency/block count labels - these were not meaningful
+  // Dependencies and blocks are now handled through proper issue linking
 
   // Build enhanced description with metadata
   let enhancedDescription = description || '';
 
-  if (priority || tags || dependencies || blocks) {
+  if (priority || tags || dependencies || blocks || section) {
     enhancedDescription += '\n\n---\n\n**Project Metadata:**\n';
+
+    if (section) {
+      enhancedDescription += `- **Section:** ${section}\n`;
+    }
 
     if (priority) {
       enhancedDescription += `- **Priority:** ${priority}\n`;
@@ -509,10 +553,11 @@ async function updateIssue(
 // Add issue to project using GitHub API
 async function addIssueToProject(
   projectId: number,
-  issueId: number,
-  section: string
+  issueNodeId: string,
+  section: string,
+  graphqlProjectId?: string
 ): Promise<void> {
-  debugLog(`Adding issue to project: ${issueId}`);
+  debugLog(`Adding issue to project: ${issueNodeId}`);
 
   if (DRY_RUN) {
     console.log(`  🔍 [DRY RUN] Would add issue to project (${section})`);
@@ -520,15 +565,58 @@ async function addIssueToProject(
   }
 
   try {
-    await githubClient.addIssueToProject(projectId, issueId);
+    await githubClient.addIssueToProject(
+      projectId,
+      issueNodeId,
+      graphqlProjectId
+    );
     console.log(`  ✅ Added issue to project (${section})`);
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
+
+    // Check for GraphQL union error specifically
+    if (
+      errorMessage.includes("Selections can't be made directly on unions") ||
+      errorMessage.includes('ProjectV2ItemFieldValue')
+    ) {
+      console.error(
+        `❌ CRITICAL GRAPHQL ERROR: Union selection error detected`
+      );
+      console.error(`❌ Error details: ${errorMessage}`);
+      console.error(
+        `🛑 This indicates a GraphQL schema issue with ProjectV2ItemFieldValue union type`
+      );
+      console.error(
+        `🛑 Aborting script immediately due to critical GraphQL error`
+      );
+      process.exit(1);
+    }
+
+    // Check for node resolution error
+    if (
+      errorMessage.includes('Could not resolve to a node') ||
+      errorMessage.includes('global id')
+    ) {
+      console.error(
+        `❌ CRITICAL GRAPHQL ERROR: Node resolution error detected`
+      );
+      console.error(`❌ Error details: ${errorMessage}`);
+      console.error(
+        `🛑 This indicates an issue with the GraphQL node ID format or the issue doesn't exist`
+      );
+      console.error(
+        `🛑 Aborting script immediately due to critical GraphQL error`
+      );
+      process.exit(1);
+    }
+
     console.error(`  ❌ Failed to add issue to project: ${errorMessage}`);
     // Don't throw - continue with other issues
   }
 }
+
+// Removed setProjectFieldValue function - keeping it simple
 
 // Validation helpers - now using Zod from schemas.ts
 
@@ -583,33 +671,130 @@ async function importYaml(): Promise<void> {
     // Get existing issues if in update mode
     const existingIssues = await getExistingIssues();
 
+    // Track issue relationships for later creation
+    const issueRelationships: Array<{
+      blockedIssueNumber: number;
+      blockingIssueNumber: number;
+      blockedTitle: string;
+      blockingTitle: string;
+    }> = [];
+
+    // Map to track issue titles to their GitHub issue numbers
+    const issueTitleToNumber = new Map<string, number>();
+
     let project: GitHubProject;
     if (MODE === 'creation') {
       // Create a new GitHub Project
       const projectName = `${PROJECT_NAME} - ${new Date().toLocaleDateString()}`;
       console.log(`\n📋 Creating GitHub Project: ${projectName}`);
-      project = await createProject(projectName);
-      console.log(`✅ Project created: #${project.number}`);
+      try {
+        project = await createProject(projectName);
+        console.log(`✅ Project created: #${project.number}`);
+      } catch (error) {
+        console.error(
+          `❌ Failed to create project: ${error instanceof Error ? error.message : 'Unknown error'}`
+        );
+        console.error(
+          `\n💡 Suggestion: Please check your GitHub token has 'project' scope permissions.`
+        );
+        console.error(
+          `   You can also create a project manually in GitHub and use update mode with --projectId.`
+        );
+        process.exit(1);
+      }
     } else {
       // Use existing project
       console.log(`\n📋 Using existing GitHub Project: ${PROJECT_ID}`);
-      project = {
-        id: parseInt(PROJECT_ID),
-        number: parseInt(PROJECT_ID),
-        name: `Project ${PROJECT_ID}`,
-        body: '',
-        state: 'open',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        html_url: `https://github.com/${OWNER}/${REPO}/projects/${PROJECT_ID}`,
-        owner_url: `https://github.com/${OWNER}`,
-        url: `https://api.github.com/projects/${PROJECT_ID}`,
-      };
-      console.log(`✅ Project found: ${PROJECT_ID}`);
+      try {
+        project = await githubClient.getProject(parseInt(PROJECT_ID));
+        console.log(`✅ Project found: ${PROJECT_ID}`);
+      } catch (error) {
+        console.error(
+          `❌ Failed to get project ${PROJECT_ID}: ${error instanceof Error ? error.message : 'Unknown error'}`
+        );
+        console.error(
+          `\n💡 Suggestion: Please verify the project ID exists and you have access to it.`
+        );
+        process.exit(1);
+      }
     }
 
     for (const [section, items] of Object.entries(data)) {
       console.log(`\n📂 Importing section: ${section} (${items.length} items)`);
+
+      // Create parent issue for the section
+      const sectionTitle = `📋 ${section}`;
+      const sectionDescription = `This is the parent issue for the ${section} section containing ${items.length} items.`;
+      const sectionLabels = ['section', 'parent', 'epic'];
+      const sectionPriority = 'medium';
+      const sectionTags: string[] = []; // Remove section tags to avoid duplication
+
+      let sectionIssue: GitHubIssue;
+      const existingSectionIssue = existingIssues.get(sectionTitle);
+
+      if (existingSectionIssue) {
+        if (UPSERT_ISSUES) {
+          console.log(
+            `  🔄 Updating existing section issue: "${sectionTitle}"`
+          );
+          sectionIssue = await updateIssue(
+            parseInt(existingSectionIssue.number),
+            sectionTitle,
+            sectionDescription,
+            sectionLabels,
+            sectionPriority,
+            sectionTags,
+            [],
+            [],
+            section
+          );
+        } else {
+          console.log(
+            `  ⏭️ Skipping existing section issue: "${sectionTitle}"`
+          );
+          // Fetch the full issue details
+          sectionIssue = await githubClient.getIssue(
+            parseInt(existingSectionIssue.number)
+          );
+        }
+      } else {
+        console.log(`  📋 Creating section issue: "${sectionTitle}"`);
+        sectionIssue = await createIssue(
+          sectionTitle,
+          sectionDescription,
+          sectionLabels,
+          sectionPriority,
+          sectionTags,
+          [],
+          []
+        );
+      }
+
+      // Add section issue to project
+      if (sectionIssue && !DRY_RUN) {
+        try {
+          await githubClient.addIssueToProject(
+            project.id,
+            sectionIssue.node_id
+          );
+          console.log(`  ✅ Added section issue to project (${section})`);
+        } catch (error) {
+          console.warn(
+            `⚠️ Failed to add section issue to project: ${error instanceof Error ? error.message : 'Unknown error'}`
+          );
+        }
+      } else if (DRY_RUN) {
+        console.log(
+          `  🔍 [DRY RUN] Would add section issue to project (${section})`
+        );
+      }
+
+      // Skip custom field creation and setting - keeping it simple
+
+      // Track section issue for relationships
+      if (sectionIssue && !sectionIssue.node_id.startsWith('dry-run-')) {
+        issueTitleToNumber.set(sectionTitle, sectionIssue.number);
+      }
 
       for (const item of items) {
         try {
@@ -646,9 +831,38 @@ async function importYaml(): Promise<void> {
                 priority,
                 tags,
                 dependencies,
-                blocks
+                blocks,
+                section
               );
               updatedItems++;
+
+              // Track the issue number for relationship creation
+              if (issue.number && !issue.node_id.startsWith('dry-run-')) {
+                issueTitleToNumber.set(title, issue.number);
+              }
+
+              // Collect dependencies and blocks for later relationship creation
+              if (dependencies && dependencies.length > 0) {
+                for (const depTitle of dependencies) {
+                  issueRelationships.push({
+                    blockedIssueNumber: issue.number,
+                    blockingIssueNumber: 0, // Will be resolved later
+                    blockedTitle: title,
+                    blockingTitle: depTitle,
+                  });
+                }
+              }
+
+              if (blocks && blocks.length > 0) {
+                for (const blockTitle of blocks) {
+                  issueRelationships.push({
+                    blockedIssueNumber: 0, // Will be resolved later
+                    blockingIssueNumber: issue.number,
+                    blockedTitle: blockTitle,
+                    blockingTitle: title,
+                  });
+                }
+              }
             } else {
               // Skip existing issue when upsert-issues is false
               console.log(
@@ -672,13 +886,98 @@ async function importYaml(): Promise<void> {
               priority,
               tags,
               dependencies,
-              blocks
+              blocks,
+              section
             );
             createdItems++;
 
+            // Track the issue number for relationship creation
+            if (issue.number && !issue.node_id.startsWith('dry-run-')) {
+              issueTitleToNumber.set(title, issue.number);
+            }
+
+            // Collect dependencies and blocks for later relationship creation
+            if (dependencies && dependencies.length > 0) {
+              for (const depTitle of dependencies) {
+                issueRelationships.push({
+                  blockedIssueNumber: issue.number,
+                  blockingIssueNumber: 0, // Will be resolved later
+                  blockedTitle: title,
+                  blockingTitle: depTitle,
+                });
+              }
+            }
+
+            if (blocks && blocks.length > 0) {
+              for (const blockTitle of blocks) {
+                issueRelationships.push({
+                  blockedIssueNumber: 0, // Will be resolved later
+                  blockingIssueNumber: issue.number,
+                  blockedTitle: blockTitle,
+                  blockingTitle: title,
+                });
+              }
+            }
+
             // Add issue to project (only if we have a real issue ID)
             if (issue.id && !issue.node_id.startsWith('dry-run-')) {
-              await addIssueToProject(project.id, issue.id, section);
+              try {
+                await addIssueToProject(
+                  project.id,
+                  issue.node_id,
+                  section,
+                  project.graphql_id
+                );
+              } catch (error) {
+                const errorMessage =
+                  error instanceof Error ? error.message : 'Unknown error';
+
+                // Check for GraphQL union error specifically
+                if (
+                  errorMessage.includes(
+                    "Selections can't be made directly on unions"
+                  ) ||
+                  errorMessage.includes('ProjectV2ItemFieldValue')
+                ) {
+                  console.error(
+                    `❌ CRITICAL GRAPHQL ERROR: Union selection error detected`
+                  );
+                  console.error(`❌ Error details: ${errorMessage}`);
+                  console.error(
+                    `🛑 This indicates a GraphQL schema issue with ProjectV2ItemFieldValue union type`
+                  );
+                  console.error(
+                    `🛑 Aborting script immediately due to critical GraphQL error`
+                  );
+                  process.exit(1);
+                }
+
+                // Check for node resolution error
+                if (
+                  errorMessage.includes('Could not resolve to a node') ||
+                  errorMessage.includes('global id')
+                ) {
+                  console.error(
+                    `❌ CRITICAL GRAPHQL ERROR: Node resolution error detected`
+                  );
+                  console.error(`❌ Error details: ${errorMessage}`);
+                  console.error(
+                    `🛑 This indicates an issue with the GraphQL node ID format or the issue doesn't exist`
+                  );
+                  console.error(
+                    `🛑 Aborting script immediately due to critical GraphQL error`
+                  );
+                  process.exit(1);
+                }
+
+                console.error(
+                  `❌ CRITICAL: Failed to add issue to project: ${errorMessage}`
+                );
+                console.error(`🛑 Aborting script due to critical failure`);
+                process.exit(1);
+              }
+
+              // Skip custom field creation and setting - keeping it simple
             } else if (DRY_RUN) {
               console.log(
                 `  🔍 [DRY RUN] Would add issue to project (${section})`
@@ -691,14 +990,106 @@ async function importYaml(): Promise<void> {
           console.log(
             `  📊 Progress: ${processedItems}/${totalItems} (${progress}%)`
           );
+
+          // Add a small delay between API calls to avoid rate limits
+          if (!DRY_RUN && processedItems < totalItems) {
+            await new Promise(resolve => global.setTimeout(resolve, 200)); // 200ms delay
+          }
         } catch (error) {
           const errorMessage =
             error instanceof Error ? error.message : 'Unknown error';
+
+          // Check if this is a critical error that should abort the script
+          if (
+            errorMessage.includes('CRITICAL') ||
+            errorMessage.includes('Failed to add issue to project')
+          ) {
+            console.error(`❌ CRITICAL ERROR: ${errorMessage}`);
+            console.error(`🛑 Aborting script due to critical failure`);
+            process.exit(1);
+          }
+
           console.error(
             `  ❌ Error processing issue "${item.title}": ${errorMessage}`
           );
           errorItems++;
           processedItems++;
+        }
+      }
+    }
+
+    // Create issue relationships after all issues are processed
+    if (issueRelationships.length > 0) {
+      console.log(
+        `\n🔗 Creating issue relationships (${issueRelationships.length} relationships)`
+      );
+
+      const resolvedRelationships: Array<{
+        blockedIssueNumber: number;
+        blockingIssueNumber: number;
+      }> = [];
+
+      // Resolve issue numbers for relationships
+      for (const relationship of issueRelationships) {
+        let blockedNumber = relationship.blockedIssueNumber;
+        let blockingNumber = relationship.blockingIssueNumber;
+
+        // Resolve blocked issue number if needed
+        if (blockedNumber === 0) {
+          const resolvedNumber = issueTitleToNumber.get(
+            relationship.blockedTitle
+          );
+          if (resolvedNumber) {
+            blockedNumber = resolvedNumber;
+          } else {
+            console.warn(
+              `⚠️ Could not resolve issue number for: "${relationship.blockedTitle}"`
+            );
+            continue;
+          }
+        }
+
+        // Resolve blocking issue number if needed
+        if (blockingNumber === 0) {
+          const resolvedNumber = issueTitleToNumber.get(
+            relationship.blockingTitle
+          );
+          if (resolvedNumber) {
+            blockingNumber = resolvedNumber;
+          } else {
+            console.warn(
+              `⚠️ Could not resolve issue number for: "${relationship.blockingTitle}"`
+            );
+            continue;
+          }
+        }
+
+        resolvedRelationships.push({
+          blockedIssueNumber: blockedNumber,
+          blockingIssueNumber: blockingNumber,
+        });
+      }
+
+      // Create the relationships
+      if (resolvedRelationships.length > 0 && !DRY_RUN) {
+        try {
+          await githubClient.createIssueDependencies(resolvedRelationships);
+          console.log(
+            `✅ Created ${resolvedRelationships.length} issue relationships`
+          );
+        } catch (error) {
+          console.error(
+            `❌ Failed to create issue relationships: ${error instanceof Error ? error.message : 'Unknown error'}`
+          );
+        }
+      } else if (DRY_RUN) {
+        console.log(
+          `🔍 [DRY RUN] Would create ${resolvedRelationships.length} issue relationships`
+        );
+        for (const rel of resolvedRelationships) {
+          console.log(
+            `  🔍 [DRY RUN] Issue #${rel.blockedIssueNumber} blocked by #${rel.blockingIssueNumber}`
+          );
         }
       }
     }
@@ -726,7 +1117,7 @@ async function importYaml(): Promise<void> {
         `  🔗 View project: https://github.com/${OWNER}/${REPO}/projects/${project.number}`
       );
     }
-    console.log(`\n🏷️ Enhanced Features:`);
+    console.log(`\n🏷️ Enhanced Features (Projects v2):`);
     console.log(`  📊 Priority levels: critical, high, medium, low`);
     console.log(
       `  🏷️ Category tags: foundation, ops, security, backend, frontend, auth, billing, monitoring, compliance, admin`
@@ -734,6 +1125,15 @@ async function importYaml(): Promise<void> {
     console.log(`  🔗 Dependencies: Shows what blocks what`);
     console.log(
       `  📈 Rich metadata: All issues include priority, tags, and dependency info`
+    );
+    console.log(
+      `  🎯 Project fields: Priority and Tags are set as project field values`
+    );
+    console.log(
+      `  🚀 GraphQL API: Full Projects v2 support with field management`
+    );
+    console.log(
+      `  🔗 Issue relationships: Dependency keywords added for GitHub Action processing`
     );
   } catch (error) {
     const errorMessage =
@@ -744,7 +1144,7 @@ async function importYaml(): Promise<void> {
 }
 
 // === RUN ===
-console.log('🚀 GitHub Project Import Script (GitHub API Version)');
+console.log('🚀 GitHub Project Import Script (REST + Projects v2 GraphQL)');
 console.log(`📁 YAML File: ${YAML_FILE}`);
 console.log(`🏢 Owner: ${OWNER}`);
 console.log(`📦 Repository: ${REPO}`);

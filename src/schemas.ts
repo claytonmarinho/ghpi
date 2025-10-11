@@ -8,6 +8,7 @@ export const CliArgsSchema = z
     yaml: z.string().optional(),
     projectName: z.string().optional(),
     projectId: z.string().optional(),
+    token: z.string().optional(),
     dryRun: z.string().optional(),
     debug: z.string().optional(),
     upsertIssues: z.string().optional(),
@@ -58,7 +59,7 @@ export const ProjectSectionSchema = z.record(
 export const ValidatedConfigSchema = z
   .object({
     owner: z.string().min(1, 'GITHUB_OWNER is required'),
-    repo: z.string().min(1, 'GITHUB_REPO is required'),
+    repo: z.string().min(1, 'GITHUB_REPO is required').optional(),
     yamlFile: z.string().min(1, 'GITHUB_YAML_FILE is required'),
     githubToken: z.string().min(1, 'GITHUB_TOKEN is required'),
     mode: z.enum(['creation', 'update']),

@@ -1,0 +1,171 @@
+# Enhanced Test Project for Parent Issues Feature
+# This file tests the hierarchical structure with parent section issues
+
+Foundation & Setup:
+  - title: Setup project structure
+    description: |
+      Create the basic folder structure and initialize the project.
+      This is the foundation that everything else depends on.
+    priority: critical
+    dependencies: []
+    blocks:
+      - 'Install dependencies'
+      - 'Create basic components'
+      - 'Configure development environment'
+    labels: [foundation, task, critical]
+
+  - title: Install dependencies
+    description: |
+      Install all required npm packages and dependencies.
+      This can only be done after the project structure is set up.
+    priority: high
+    dependencies: ['Setup project structure']
+    blocks: ['Create basic components']
+    labels: [foundation, task, high]
+
+  - title: Create basic components
+    description: |
+      Create the basic React components for the application.
+      This depends on both project structure and dependencies being ready.
+    priority: medium
+    dependencies: ['Setup project structure', 'Install dependencies']
+    blocks: []
+    labels: [frontend, task, medium]
+
+  - title: Configure development environment
+    description: |
+      Set up development tools, linting, testing, and build configuration.
+      This is essential for maintaining code quality.
+    priority: high
+    dependencies: ['Install dependencies']
+    blocks: []
+    labels: [foundation, task, high]
+
+Backend & API Layer:
+  - title: Design database schema
+    description: |
+      Create the database schema and define data models.
+      This is the foundation for all backend functionality.
+    priority: critical
+    dependencies: ['Configure development environment']
+    blocks: ['Implement user authentication', 'Create API endpoints']
+    labels: [backend, task, critical]
+
+  - title: Implement user authentication
+    description: |
+      Add secure user authentication with JWT tokens and password hashing.
+      This is a core security feature that blocks other user features.
+    priority: high
+    dependencies: ['Design database schema']
+    blocks: ['Create user profile API', 'Implement authorization middleware']
+    labels: [auth, feature, high]
+
+  - title: Create API endpoints
+    description: |
+      Build RESTful API endpoints for core application functionality.
+      This provides the interface between frontend and backend.
+    priority: high
+    dependencies: ['Design database schema']
+    blocks: ['Implement API documentation']
+    labels: [backend, feature, high]
+
+  - title: Create user profile API
+    description: |
+      Implement user profile management endpoints.
+      This requires authentication to be working first.
+    priority: medium
+    dependencies: ['Implement user authentication']
+    blocks: []
+    labels: [backend, feature, medium]
+
+  - title: Implement authorization middleware
+    description: |
+      Create middleware to handle user authorization and permissions.
+      This ensures proper access control throughout the application.
+    priority: high
+    dependencies: ['Implement user authentication']
+    blocks: []
+    labels: [backend, task, high]
+
+  - title: Implement API documentation
+    description: |
+      Create comprehensive API documentation with examples and schemas.
+      This helps developers understand and use the API effectively.
+    priority: medium
+    dependencies: ['Create API endpoints']
+    blocks: []
+    labels: [backend, task, medium]
+
+Frontend & UI:
+  - title: Design user interface
+    description: |
+      Create wireframes and design system for the application.
+      This guides all frontend development work.
+    priority: high
+    dependencies: ['Create basic components']
+    blocks: ['Implement responsive layout', 'Create component library']
+    labels: [frontend, task, high]
+
+  - title: Implement responsive layout
+    description: |
+      Build responsive layouts that work on all device sizes.
+      This is essential for good user experience.
+    priority: high
+    dependencies: ['Design user interface']
+    blocks: ['Create component library']
+    labels: [frontend, task, high]
+
+  - title: Create component library
+    description: |
+      Build reusable UI components for consistent design.
+      This speeds up development and ensures consistency.
+    priority: medium
+    dependencies: ['Implement responsive layout']
+    blocks: ['Build user dashboard', 'Create user settings page']
+    labels: [frontend, task, medium]
+
+  - title: Build user dashboard
+    description: |
+      Create the main dashboard where users interact with the application.
+      This requires both authentication and the component library.
+    priority: medium
+    dependencies: ['Create component library', 'Create user profile API']
+    blocks: []
+    labels: [frontend, feature, medium]
+
+  - title: Create user settings page
+    description: |
+      Build a user settings page where users can manage their account preferences.
+      This provides users with control over their account settings.
+    priority: low
+    dependencies: ['Create component library', 'Create user profile API']
+    blocks: []
+    labels: [frontend, feature, low]
+
+Security & Compliance:
+  - title: Implement data encryption
+    description: |
+      Add encryption for sensitive data at rest and in transit.
+      This is critical for security and compliance.
+    priority: high
+    dependencies: ['Implement user authentication']
+    blocks: ['Security audit', 'GDPR compliance']
+    labels: [security, task, high]
+
+  - title: Security audit
+    description: |
+      Conduct comprehensive security testing and vulnerability assessment.
+      This ensures the application is secure before launch.
+    priority: high
+    dependencies: ['Implement data encryption']
+    blocks: []
+    labels: [security, task, high]
+
+  - title: GDPR compliance
+    description: |
+      Implement GDPR compliance features like data export and deletion.
+      This is required for European users.
+    priority: medium
+    dependencies: ['Implement data encryption']
+    blocks: []
+    labels: [compliance, feature, medium]

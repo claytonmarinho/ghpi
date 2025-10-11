@@ -23,6 +23,7 @@ export interface CliArgs {
   mode?: 'creation' | 'update';
   projectName?: string;
   projectId?: string;
+  token?: string;
   dryRun?: string;
   debug?: string;
   upsertIssues?: string;
@@ -71,6 +72,92 @@ export interface GitHubProject {
   html_url: string;
   owner_url: string;
   url: string;
+  graphql_id?: string; // Store the original GraphQL ID for project operations
+}
+
+// Projects v2 GraphQL Types
+export interface ProjectV2 {
+  id: string;
+  title: string;
+  description?: string;
+  shortDescription?: string;
+  url: string;
+  number: number;
+  closed: boolean;
+  closedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+  owner: {
+    id: string;
+  };
+}
+
+export interface ProjectV2Field {
+  id: string;
+  name: string;
+  dataType: 'TEXT' | 'SINGLE_SELECT' | 'NUMBER' | 'DATE' | 'ITERATION';
+  options?: ProjectV2FieldOption[];
+}
+
+export interface ProjectV2FieldOption {
+  id: string;
+  name: string;
+  nameHTML: string;
+}
+
+export interface ProjectV2Item {
+  id: string;
+  content: {
+    id: string;
+    title: string;
+    number: number;
+    url: string;
+    type: 'ISSUE' | 'PULL_REQUEST' | 'DRAFT_ISSUE';
+  };
+  fieldValues: {
+    nodes: ProjectV2ItemFieldValue[];
+  };
+}
+
+export interface ProjectV2ItemFieldValue {
+  id: string;
+  field: ProjectV2Field;
+  value?: string | number | ProjectV2FieldOption;
+}
+
+export interface CreateProjectV2Input {
+  ownerId: string;
+  title: string;
+  body?: string;
+}
+
+export interface AddProjectV2ItemByIdInput {
+  projectId: string;
+  contentId: string;
+}
+
+export interface UpdateProjectV2ItemFieldValueInput {
+  projectId: string;
+  itemId: string;
+  fieldId: string;
+  value: {
+    text?: string;
+    number?: number;
+    date?: string;
+    singleSelectOptionId?: string;
+  };
+}
+
+export interface ProjectV2Response {
+  createProjectV2?: {
+    projectV2: ProjectV2;
+  };
+  addProjectV2Item?: {
+    item: ProjectV2Item;
+  };
+  updateProjectV2ItemFieldValue?: {
+    projectV2Item: ProjectV2Item;
+  };
 }
 
 export interface GitHubProjectItem {
@@ -86,7 +173,7 @@ export interface GitHubProjectItem {
 export interface GitHubClient {
   octokit: Octokit;
   owner: string;
-  repo: string;
+  repo: string | undefined;
 }
 
 export interface CommandResult {

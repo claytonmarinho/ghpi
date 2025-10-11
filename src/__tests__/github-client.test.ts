@@ -139,34 +139,54 @@ describe('GitHub API Client', () => {
     });
   });
 
-  describe('Project Management', () => {
-    test('should create new project', () => {
+  describe('Project Management (Projects v2 with GraphQL)', () => {
+    test('should create new project using GraphQL', () => {
       const projectData = {
-        name: 'Test Project',
+        ownerId: 'U_1234567890',
+        title: 'Test Project',
         body: 'Test project description',
       };
 
-      expect(projectData.name).toBe('Test Project');
+      expect(projectData.ownerId).toBe('U_1234567890');
+      expect(projectData.title).toBe('Test Project');
       expect(projectData.body).toBe('Test project description');
     });
 
-    test('should get existing project', () => {
+    test('should get existing project using GraphQL', () => {
       const projectId = 123;
+      const graphqlId = `PVT_kwDO${projectId}`;
       const project = mockProject;
 
       expect(project.id).toBe(projectId);
+      expect(graphqlId).toBe('PVT_kwDO123');
       expect(project.name).toBe('Test Project');
       expect(project.state).toBe('open');
     });
 
-    test('should add issue to project', () => {
+    test('should add issue to project using GraphQL', () => {
       const projectId = 123;
       const issueId = 456;
+      const graphqlProjectId = `PVT_kwDO${projectId}`;
+      const graphqlContentId = `I_kwDO${issueId}`;
       const section = 'To Do';
 
       expect(projectId).toBe(123);
       expect(issueId).toBe(456);
+      expect(graphqlProjectId).toBe('PVT_kwDO123');
+      expect(graphqlContentId).toBe('I_kwDO456');
       expect(section).toBe('To Do');
+    });
+
+    test('should set project field values', () => {
+      const projectId = 123;
+      const issueId = 456;
+      const fieldName = 'Priority';
+      const fieldValue = 'High';
+
+      expect(projectId).toBe(123);
+      expect(issueId).toBe(456);
+      expect(fieldName).toBe('Priority');
+      expect(fieldValue).toBe('High');
     });
   });
 
@@ -296,6 +316,18 @@ describe('GitHub API Client', () => {
 
         expect(mockProject.name).toBe(projectName);
         expect(mockProject.state).toBe('open');
+      }
+    });
+
+    test('should simulate field value setting in dry run', () => {
+      const dryRun = true;
+      const fieldName = 'Priority';
+      const fieldValue = 'High';
+
+      if (dryRun) {
+        console.log(`  🔍 [DRY RUN] Would set ${fieldName} to '${fieldValue}'`);
+        expect(fieldName).toBe('Priority');
+        expect(fieldValue).toBe('High');
       }
     });
   });

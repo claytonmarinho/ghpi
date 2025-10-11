@@ -27,4 +27,7 @@ export default {
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
+  transformIgnorePatterns: [
+    'node_modules/(?!(@octokit/graphql|@octokit/request|@octokit/auth-token|@octokit/rest)/)',
+  ],
 };

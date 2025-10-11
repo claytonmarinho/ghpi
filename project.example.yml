@@ -1,12 +1,12 @@
-# SaaS Template – GitHub Project Blueprint
+# SaaS Template – GitHub Project Blueprint (Version with Enhanced Dependencies)
 # Each section corresponds to a board column / grouping in GitHub Projects (v2)
 # You can convert this file into issues using scripts or the GitHub CLI
 
 Foundation / Setup:
   - title: Project scaffolding and base folder structure
-    description: Establish the base monorepo or folder structure separating app, admin, and backend components.
+    description: |
+      Establish the base monorepo structure using Turborepo or a similar tool. Separate the Next.js application (`apps/web`), the admin dashboard (`apps/admin`), and shared packages (`packages/ui`, `packages/db`). This promotes code reuse and maintainability.
     priority: critical
-    tags: [foundation, ops]
     dependencies: []
     blocks:
       [
@@ -18,522 +18,719 @@ Foundation / Setup:
         'Admin dashboard base',
         'CI pipeline (lint, test, build)',
       ]
-    labels: [area:foundation, type:task, priority:high]
+    labels: [foundation, task, high]
 
   - title: Conventional commits & semantic-release setup
-    description: Enforce conventional commits and automate versioning and changelogs using semantic-release.
+    description: |
+      Enforce a standardized commit message format using `commitlint` and `husky`. Set up `semantic-release` to automate versioning, generate CHANGELOG.md files, and create GitHub releases based on commit history.
     priority: high
-    tags: [foundation, ops]
     dependencies: ['Project scaffolding and base folder structure']
     blocks: ['Semantic-release automation']
-    labels: [area:foundation, type:config, priority:high]
+    labels: [foundation, config, high]
 
   - title: Branch protection rules & CI workflows
-    description: Add branch protection, required reviews, and CI checks for tests and builds before merging.
+    description: |
+      Configure GitHub branch protection rules for `main` and `develop` branches. Require status checks (e.g., linting, testing, builds) to pass and mandate at least one code review before merging. This prevents broken code from reaching production.
     priority: critical
-    tags: [ops, security]
-    labels: [area:foundation, type:config, priority:high]
+    dependencies: ['Project scaffolding and base folder structure', 'CI pipeline (lint, test, build)']
+    labels: [foundation, config, high]
 
   - title: Unit tests & Codecov integration
-    description: Configure Jest/Vitest for unit testing and integrate with Codecov for coverage tracking.
+    description: |
+      Set up Vitest for unit and component testing within the Next.js application. Integrate with React Testing Library for rendering components. Configure a GitHub Action to run tests on each pull request and upload coverage reports to Codecov to monitor test coverage over time.
     priority: high
-    tags: [foundation, ops]
-    labels: [area:foundation, type:testing, priority:medium]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [foundation, testing, medium]
 
   - title: Accessibility audit & lint rules
-    description: Add accessibility checks, ESLint rules, and a11y guidelines for components.
+    description: |
+      Integrate `eslint-plugin-jsx-a11y` into the ESLint configuration to enforce accessibility best practices in React components. Use the `axe-core` library for automated accessibility testing during development and in CI pipelines to catch violations early.
     priority: medium
-    tags: [frontend, foundation]
-    labels: [area:foundation, type:task, priority:medium]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [foundation, task, medium]
 
   - title: Stress testing baseline
-    description: Introduce load testing using k6 or Artillery to assess system scalability.
+    description: |
+      Create baseline load testing scripts using k6. These scripts should simulate user behavior for critical flows like sign-up, login, and core API interactions. Run these tests against a staging environment to identify performance bottlenecks before they impact production.
     priority: low
-    tags: [ops, monitoring]
-    labels: [area:foundation, type:testing, priority:low]
+    dependencies: ['Core Auth setup']
+    labels: [foundation, testing, low]
 
   - title: Pentest / security scan checklist
-    description: Define periodic penetration testing or static analysis security steps.
+    description: |
+      Define a security checklist and schedule for periodic security assessments. This should include running automated static analysis security testing (SAST) tools like Snyk or GitHub's CodeQL on the codebase to identify common vulnerabilities.
     priority: medium
-    tags: [security, compliance]
-    labels: [area:foundation, type:security, priority:medium]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [foundation, security, medium]
 
   - title: Environment variable validation
-    description: Validate environment variables using Zod or similar schema validator.
+    description: |
+      Use Zod to define a schema for environment variables (`process.env`). Validate the variables at build time and server startup in Next.js to ensure all required configuration is present and correctly formatted, preventing runtime errors.
     priority: high
-    tags: [foundation, security]
-    labels: [area:foundation, type:config, priority:medium]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [foundation, config, medium]
 
   - title: Error monitoring setup
-    description: Integrate error tracking with Sentry or an alternative solution.
+    description: |
+      Integrate the Sentry Next.js SDK to automatically capture and report errors from both the client-side and server-side (API routes, server components). This will provide real-time visibility into application exceptions.
     priority: high
-    tags: [monitoring, ops]
-    labels: [area:foundation, type:integration, priority:medium]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [foundation, integration, medium]
 
   - title: Internationalization (i18n) baseline
-    description: Add i18n library and define folder structure for translations.
+    description: |
+      Set up the `next-i18next` library to handle translations. Define a folder structure (e.g., `public/locales/{lang}/common.json`) for translation files and configure the necessary Next.js settings for language detection and routing.
     priority: low
-    tags: [frontend, foundation]
-    labels: [area:foundation, type:feature, priority:low]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [foundation, feature, low]
 
   - title: Telemetry toggle (opt-in analytics)
-    description: Add anonymous telemetry tracking with clear opt-in consent.
+    description: |
+      Implement a simple telemetry system using a privacy-focused analytics tool like PostHog or Vercel Analytics. Ensure that tracking is disabled by default and only enabled after explicit user consent, managed via a state management solution.
     priority: low
-    tags: [monitoring, compliance]
-    labels: [area:foundation, type:feature, priority:low]
+    dependencies: ['Project scaffolding and base folder structure', 'Cookies consent banner']
+    labels: [foundation, feature, low]
 
   - title: Security headers & CSP setup
-    description: Configure Content Security Policy, HSTS, and security headers for production.
+    description: |
+      Configure essential security headers (HSTS, X-Frame-Options, etc.) and a Content Security Policy (CSP) in your `next.config.js` file. This helps mitigate common web vulnerabilities like cross-site scripting (XSS) and clickjacking.
     priority: critical
-    tags: [security, ops]
-    labels: [area:foundation, type:security, priority:high]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [foundation, security, high]
 
   - title: GDPR compliance framework
-    description: Implement data privacy controls, consent management, and right to be forgotten.
+    description: |
+      Implement core GDPR requirements. This involves creating a data processing inventory, ensuring user consent is obtained for data collection, and establishing a process for handling Data Subject Access Requests (DSARs), such as the right to be forgotten.
     priority: critical
-    tags: [compliance, security]
-    labels: [area:foundation, type:compliance, priority:high]
+    dependencies: ['Project scaffolding and base folder structure', 'Privacy policy & legal pages']
+    labels: [foundation, compliance, high]
 
   - title: Privacy policy & legal pages
-    description: Create privacy policy, terms of service, and cookie policy pages with legal compliance.
+    description: |
+      Create dedicated pages in the Next.js app for the Privacy Policy, Terms of Service, and Cookie Policy. Use a headless CMS or simple Markdown files to manage the content, ensuring it is easily updatable by legal or administrative staff.
     priority: critical
-    tags: [compliance, frontend, admin]
     dependencies: ['Project scaffolding and base folder structure']
     blocks: ['Terms versioning system', 'User consent management']
-    labels: [area:foundation, type:compliance, priority:high]
+    labels: [foundation, compliance, high]
 
   - title: Code of conduct & community guidelines
-    description: Establish code of conduct, community guidelines, and reporting mechanisms.
+    description: |
+      Create `CODE_OF_CONDUCT.md` and `CONTRIBUTING.md` files in the root of the repository. These documents should outline expectations for behavior within the community and provide clear guidelines for contributing to the project.
     priority: high
-    tags: [compliance, admin]
-    dependencies: ['Privacy policy & legal pages']
+    dependencies: ['Project scaffolding and base folder structure']
     blocks: []
-    labels: [area:foundation, type:compliance, priority:medium]
+    labels: [foundation, compliance, medium]
 
   - title: Infrastructure as Code (IaC)
-    description: Set up Terraform or similar for infrastructure management and environment provisioning.
+    description: |
+      Use the Vercel CLI and `vercel.json` for project configuration. For more complex needs like managing Supabase resources (e.g., storage buckets), use the Supabase CLI or Terraform Provider to define infrastructure declaratively.
     priority: high
-    tags: [ops, foundation]
-    labels: [area:foundation, type:devops, priority:high]
+    dependencies: ['Project scaffolding and base folder structure', 'Supabase setup (migrations, seed, RLS policies)']
+    labels: [foundation, devops, high]
 
   - title: Secrets management
-    description: Implement secure secrets management using tools like HashiCorp Vault or AWS Secrets Manager.
+    description: |
+      Utilize Vercel's Environment Variables UI for managing secrets in different environments (production, preview, development). For local development, use a `.env.local` file that is git-ignored. Avoid committing secrets directly to the repository.
     priority: critical
-    tags: [security, ops]
-    labels: [area:foundation, type:security, priority:high]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [foundation, security, high]
 
   - title: Application Performance Monitoring (APM)
-    description: Set up APM with tools like New Relic, DataDog, or similar for production monitoring.
+    description: |
+      Integrate Vercel's built-in analytics and monitoring tools to track Web Vitals and application performance. For more in-depth tracing, consider a solution like DataDog or New Relic that integrates with Next.js.
     priority: high
-    tags: [monitoring, ops]
-    labels: [area:foundation, type:monitoring, priority:high]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [foundation, monitoring, high]
 
   - title: Backup & disaster recovery
-    description: Implement automated backups, disaster recovery procedures, and data retention policies.
+    description: |
+      Configure automated daily backups for your Supabase database via the Supabase dashboard. Document the Point-in-Time Recovery (PITR) process and establish a clear data retention policy.
     priority: critical
-    tags: [ops, security]
-    labels: [area:foundation, type:devops, priority:high]
+    dependencies: ['Supabase setup (migrations, seed, RLS policies)']
+    labels: [foundation, devops, high]
 
   - title: Rate limiting & DDoS protection
-    description: Implement API rate limiting and basic DDoS protection measures.
+    description: |
+      Implement rate limiting on critical API endpoints using a library like `rate-limiter-flexible` with Redis or Supabase tables for storage. Leverage Vercel's built-in DDoS protection at the edge network layer.
     priority: medium
-    tags: [security, backend]
-    labels: [area:foundation, type:security, priority:medium]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [foundation, security, medium]
 
   - title: Database query optimization
-    description: Implement query monitoring, indexing strategy, and database performance optimization.
+    description: |
+      Use the `supabase-query-analyzer` or `explain` command in SQL to identify slow queries. Ensure appropriate database indexes are created for frequently queried columns, especially on foreign keys and columns used in `WHERE` clauses.
     priority: medium
-    tags: [backend, monitoring]
-    labels: [area:foundation, type:performance, priority:medium]
+    dependencies: ['Supabase setup (migrations, seed, RLS policies)']
+    labels: [foundation, performance, medium]
 
   - title: CDN & asset optimization
-    description: Configure CDN, image optimization, and static asset delivery optimization.
+    description: |
+      Leverage Vercel's Edge Network (CDN) by default for static assets. Use the Next.js `<Image>` component for automatic image optimization, resizing, and serving modern formats like WebP.
     priority: medium
-    tags: [frontend, ops]
-    labels: [area:foundation, type:performance, priority:medium]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [foundation, performance, medium]
 
 Backend / API Layer:
   - title: Supabase setup (migrations, seed, RLS policies)
-    description: Configure Supabase with remote migrations, seeding scripts, and Row Level Security policies.
+    description: |
+      Use the Supabase CLI to manage database migrations locally. Create seed scripts (`seed.sql`) to populate the database with initial data for development. Define Row Level Security (RLS) policies on all tables to enforce data access rules.
     priority: critical
-    tags: [backend, foundation]
-    labels: [area:backend, type:config, priority:high]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [backend, config, high]
 
   - title: Supabase email templates customization
-    description: Allow branded customization of Supabase email templates.
+    description: |
+      Customize the default email templates (e.g., confirmation, password reset) in the Supabase dashboard to match your brand's voice and design. This provides a more professional and cohesive user experience.
     priority: medium
-    tags: [backend, frontend]
-    labels: [area:backend, type:feature, priority:medium]
+    dependencies: ['Supabase setup (migrations, seed, RLS policies)']
+    labels: [backend, feature, medium]
 
   - title: Feature configuration system (Plans vs Features)
-    description: Create a backend feature toggle system to control features by plan or workspace.
+    description: |
+      Create tables in Supabase (`plans`, `features`, `plan_features`) to define subscription plans and their associated features. Implement a server-side check (e.g., in a Next.js API route or server component) to verify a user's plan before granting access to a specific feature.
     priority: high
-    tags: [backend, billing]
-    labels: [area:backend, type:feature, priority:high]
+    dependencies: ['Supabase setup (migrations, seed, RLS policies)']
+    labels: [backend, feature, high]
 
   - title: Configurable AI integrations
-    description: Support AI provider configurations (e.g., OpenAI, Anthropic) through admin UI or ENV.
+    description: |
+      Create a secure table in Supabase to store API keys and configurations for AI providers (OpenAI, Anthropic). Build a Next.js API route that acts as a proxy to these services, using the stored credentials to make requests on behalf of the user.
     priority: medium
-    tags: [backend, admin]
-    labels: [area:backend, type:integration, priority:medium]
+    dependencies: ['Supabase setup (migrations, seed, RLS policies)']
+    labels: [backend, integration, medium]
 
   - title: Integrations framework (webhooks, external apps)
-    description: Base structure for adding third-party integrations like Slack, GitHub, etc.
+    description: |
+      Design a database schema in Supabase to store connection details and credentials for third-party apps (e.g., Slack, GitHub). Create a set of reusable serverless functions or API routes to handle OAuth flows and webhook events.
     priority: medium
-    tags: [backend, ops]
-    labels: [area:backend, type:feature, priority:medium]
+    dependencies: ['Supabase setup (migrations, seed, RLS policies)']
+    labels: [backend, feature, medium]
 
   - title: Backend performance & caching review
-    description: Introduce query caching, indexing, and response optimization.
+    description: |
+      Implement caching strategies for frequently accessed, non-critical data. Use Vercel's Data Cache for server-rendered pages and server components. For API routes, use headers like `Cache-Control` to leverage Vercel's Edge Caching.
     priority: medium
-    tags: [backend, monitoring]
-    labels: [area:backend, type:task, priority:medium]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [backend, task, medium]
 
   - title: Logging and monitoring baseline
-    description: Centralize structured logging and metrics collection.
+    description: |
+      Integrate a logging service like Logtail or Axiom with your Next.js application. Use structured logging (JSON format) to include contextual information like user ID and request ID, making it easier to search and filter logs.
     priority: high
-    tags: [backend, monitoring, ops]
-    labels: [area:backend, type:task, priority:medium]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [backend, task, medium]
 
   - title: Webhook system & event streaming
-    description: Implement webhook infrastructure for third-party integrations and real-time events.
+    description: |
+      Use Supabase Database Webhooks or Postgres functions to trigger events on data changes (e.g., new user signup). These can call a Supabase Edge Function or a Next.js API route to process the event and send a payload to a third-party service.
     priority: medium
-    tags: [backend, ops]
-    labels: [area:backend, type:feature, priority:medium]
+    dependencies: ['Supabase setup (migrations, seed, RLS policies)']
+    labels: [backend, feature, medium]
 
   - title: API versioning & deprecation strategy
-    description: Implement API versioning, backward compatibility, and graceful deprecation.
+    description: |
+      Implement API versioning in your Next.js API routes using URL pathing (e.g., `/api/v1/...`, `/api/v2/...`). Establish a clear policy for deprecating old versions, including communication timelines and documentation for migration.
     priority: medium
-    tags: [backend, ops]
-    labels: [area:backend, type:config, priority:medium]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [backend, config, medium]
 
   - title: Legal document API & storage
-    description: Backend API for managing legal documents, versioning, and consent tracking with audit trails.
+    description: |
+      Create Supabase tables to store legal documents (`documents`) and user consent records (`user_consents`). Build Next.js API routes to fetch the latest documents and record user acceptance, creating an auditable trail.
     priority: high
-    tags: [backend, compliance]
     dependencies:
       [
         'Supabase setup (migrations, seed, RLS policies)',
         'Terms versioning system',
       ]
     blocks: ['User consent management', 'Legal document tracking']
-    labels: [area:backend, type:feature, priority:high]
+    labels: [backend, feature, high]
 
   - title: Consent audit & compliance reporting
-    description: Backend system for tracking consent changes, generating compliance reports, and audit trails.
+    description: |
+      Develop a Supabase function or a scheduled job that can query the `user_consents` table to generate reports. This system should be able to track consent history for a given user and provide data for compliance audits.
     priority: medium
-    tags: [backend, compliance, monitoring]
-    dependencies: ['Legal document API & storage', 'User consent management']
+    dependencies: ['Legal document API & storage']
     blocks: []
-    labels: [area:backend, type:feature, priority:medium]
+    labels: [backend, feature, medium]
 
 Authentication & Authorization:
   - title: Core Auth setup
-    description: Implement email/password, magic link, and OAuth authentication.
+    description: |
+      Integrate Supabase Auth using the `@supabase/auth-helpers-nextjs` library. Build UI components for sign-up, sign-in, and password reset using Shadcn components. Configure email/password, magic link, and OAuth providers (e.g., Google, GitHub) in the Supabase dashboard.
     priority: critical
-    tags: [auth, security]
-    labels: [area:auth, type:feature, priority:high]
+    dependencies: ['Supabase setup (migrations, seed, RLS policies)', 'Global UI components library']
+    labels: [auth, feature, high]
+
+  - title: Two-Factor Authentication (2FA) requirement
+    description: |
+      Implement mandatory 2FA for all users with multiple verification options. Users can receive OTP codes via SMS to their mobile number, email delivery, or use any authenticator app (Google Authenticator, Authy, etc.). Integrate with Supabase Auth's built-in 2FA support and create UI components for 2FA setup, verification, and recovery codes.
+    priority: critical
+    dependencies: ['Core Auth setup']
+    labels: [auth, security, critical]
+
+  - title: reCAPTCHA integration for security
+    description: |
+      Implement Google reCAPTCHA v3 on all public-facing forms (sign-up, sign-in, contact forms, password reset requests). Add reCAPTCHA v2 for high-risk actions like password recovery and after multiple failed login attempts. Configure server-side validation with appropriate score thresholds and implement progressive challenges for suspicious activity patterns.
+    priority: high
+    dependencies: ['Core Auth setup']
+    labels: [auth, security, high]
 
   - title: Configurable Auth options via Admin
-    description: Allow enabling/disabling login methods (email, OAuth, SSO) per workspace in Admin.
+    description: |
+      Create an admin interface where administrators can toggle different authentication methods. Store these settings in a Supabase table. The frontend login page should dynamically render login options based on this configuration.
     priority: high
-    tags: [auth, admin]
-    labels: [area:auth, type:feature, priority:high]
+    dependencies: ['Admin dashboard base', 'Core Auth setup']
+    labels: [auth, feature, high]
 
   - title: SSO / SAML / Google Workspace login
-    description: Add enterprise SSO options using SAML or Google Workspace integration.
+    description: |
+      Integrate a third-party SSO provider that supports SAML, such as WorkOS or Okta. This involves configuring the provider and adding the necessary callback handlers and logic to your Next.js app to manage enterprise logins.
     priority: medium
-    tags: [auth, security]
-    labels: [area:auth, type:integration, priority:medium]
+    dependencies: ['Core Auth setup']
+    labels: [auth, integration, medium]
 
   - title: Supabase RLS review
-    description: Review RLS to ensure isolation between users, teams, and workspaces.
+    description: |
+      Conduct a thorough review of all Row Level Security policies. Ensure that policies correctly use `auth.uid()` to restrict data access to the authenticated user and properly handle multi-tenancy rules based on workspace or team IDs.
     priority: high
-    tags: [auth, security, backend]
-    labels: [area:auth, type:security, priority:medium]
+    dependencies: ['Supabase setup (migrations, seed, RLS policies)', 'Role-based access control (RBAC)']
+    labels: [auth, security, medium]
 
   - title: Role-based access control (RBAC)
-    description: Implement roles and permissions management for different user types.
+    description: |
+      Implement RBAC by creating `roles` and `permissions` tables in Supabase. Assign roles to users within a workspace. Use RLS policies and server-side checks to enforce permissions based on the user's role.
     priority: critical
-    tags: [auth, security]
-    labels: [area:auth, type:feature, priority:high]
+    dependencies: ['Supabase setup (migrations, seed, RLS policies)', 'App Workspaces']
+    labels: [auth, feature, high]
 
   - title: Session management & refresh tokens
-    description: Add refresh token handling and automatic reauthentication flow.
+    description: |
+      Leverage the `@supabase/auth-helpers-nextjs` package, which automatically handles JWTs, session management, and secure refresh token logic using cookies. Ensure the Supabase client is correctly configured in a middleware or API context to manage this flow.
     priority: high
-    tags: [auth, security]
-    labels: [area:auth, type:security, priority:medium]
+    dependencies: ['Core Auth setup']
+    labels: [auth, security, medium]
 
 Billing / Monetization:
   - title: Stripe core integration
-    description: Integrate Stripe checkout, webhooks, and subscription lifecycle handling.
+    description: |
+      Integrate Stripe for payment processing. Use the `stripe` Node.js library in a Next.js API route to create checkout sessions. Use `@stripe/react-stripe-js` on the frontend to redirect users to the Stripe Checkout page. Create a webhook handler to listen for subscription events from Stripe.
     priority: critical
-    tags: [billing, backend]
-    labels: [area:billing, type:integration, priority:high]
+    dependencies: ['Supabase setup (migrations, seed, RLS policies)']
+    labels: [billing, integration, high]
 
   - title: Stripe plans configuration
-    description: Define plans (Free, Pro, Business) and sync them with the backend.
+    description: |
+      Define your subscription plans (e.g., Free, Pro) in the Stripe dashboard. Sync the Stripe Price IDs with a `plans` table in your Supabase database. This allows your application to reference plans without hardcoding Stripe-specific IDs.
     priority: high
-    tags: [billing, backend]
-    labels: [area:billing, type:config, priority:medium]
+    dependencies: ['Stripe core integration']
+    labels: [billing, config, medium]
 
   - title: Plans vs Features backend enforcement
-    description: Enforce plan limits and feature access based on subscription.
+    description: |
+      In API routes or server components that provide access to premium features, fetch the user's current subscription status from your Supabase database (synced via Stripe webhooks). Deny access if the user's plan does not include the feature.
     priority: critical
-    tags: [billing, backend]
-    labels: [area:billing, type:feature, priority:high]
+    dependencies: ['Stripe plans configuration', 'Feature configuration system (Plans vs Features)']
+    labels: [billing, feature, high]
 
   - title: Billing page in app
-    description: Create UI for subscription management and invoices.
+    description: |
+      Create a billing page in the Next.js app where users can manage their subscription. Use the Stripe Customer Portal to provide a pre-built, secure interface for users to update payment methods, view invoices, and cancel their subscriptions.
     priority: high
-    tags: [billing, frontend]
-    labels: [area:billing, type:feature, priority:medium]
+    dependencies: ['Stripe core integration', 'Global UI components library']
+    labels: [billing, feature, medium]
 
   - title: Coupons / trials / proration
-    description: Add support for discounts, free trials, and prorated billing adjustments.
+    description: |
+      Utilize Stripe's built-in support for coupons and free trials when creating a Checkout Session. Enable proration in your Stripe settings to automatically handle billing adjustments when a user upgrades or downgrades their plan.
     priority: low
-    tags: [billing, backend]
-    labels: [area:billing, type:feature, priority:low]
+    dependencies: ['Stripe core integration']
+    labels: [billing, feature, low]
 
   - title: Cookies consent banner
-    description: Implement cookie banner for consent and compliance (GDPR/LGPD).
+    description: |
+      Implement a cookie consent banner using a library like `cookie-consent-banner`. The user's choice should be stored in local storage or a cookie to prevent the banner from reappearing on subsequent visits. This is essential for GDPR/LGPD compliance.
     priority: medium
-    tags: [billing, compliance, frontend]
-    labels: [area:billing, type:security, priority:medium]
+    dependencies: ['Global UI components library']
+    labels: [billing, security, medium]
 
   - title: Google Analytics integration
-    description: Add Google Analytics tracking with privacy-safe consent handling.
+    description: |
+      Integrate Google Analytics 4 using the `@next/third-parties` library or a similar package. Ensure that tracking scripts are only loaded after the user has given consent via the cookie banner to comply with privacy regulations.
     priority: low
-    tags: [billing, monitoring, compliance]
-    labels: [area:billing, type:integration, priority:low]
+    dependencies: ['Cookies consent banner']
+    labels: [billing, integration, low]
 
 Frontend / App:
   - title: App onboarding flow
-    description: Implement guided onboarding for workspace creation and setup.
+    description: |
+      Design and implement a multi-step onboarding flow for new users after they sign up. Use a state management library (like Zustand or Jotai) to manage the flow's state and Shadcn components to build the UI, guiding users through initial setup.
     priority: critical
-    tags: [frontend, auth]
-    labels: [area:frontend, type:feature, priority:high]
+    dependencies: ['Core Auth setup', 'Global UI components library']
+    labels: [frontend, feature, high]
 
   - title: App Workspaces
-    description: Enable creation and switching between multiple workspaces.
+    description: |
+      Implement multi-tenancy by creating a `workspaces` table in Supabase. Associate users with workspaces via a junction table. Build a UI component, possibly using a Shadcn `DropdownMenu`, to allow users to switch between the workspaces they are a member of.
     priority: critical
-    tags: [frontend, auth]
-    labels: [area:frontend, type:feature, priority:high]
+    dependencies: ['Supabase setup (migrations, seed, RLS policies)', 'Global UI components library', 'Core Auth setup']
+    labels: [frontend, feature, high]
 
   - title: App Workspace → Projects
-    description: Manage projects within a workspace context.
+    description: |
+      Within the workspace context, allow users to create and manage projects. Create a `projects` table in Supabase with a foreign key to the `workspaces` table. All project-related queries must be scoped to the currently active workspace.
     priority: critical
-    tags: [frontend, auth]
-    labels: [area:frontend, type:feature, priority:high]
+    dependencies: ['App Workspaces']
+    labels: [frontend, feature, high]
 
   - title: App Workspace → Team
-    description: Invite and manage team members.
+    description: |
+      Develop a team management interface where workspace owners can invite new members via email. Use Supabase functions to handle the invitation logic (generating a unique token) and RLS to define roles and permissions (e.g., admin, member).
     priority: high
-    tags: [frontend, auth]
-    labels: [area:frontend, type:feature, priority:high]
+    dependencies: ['App Workspaces', 'Role-based access control (RBAC)']
+    labels: [frontend, feature, high]
 
   - title: App Workspace → Integrations
-    description: Connect and manage external integrations.
+    description: |
+      Build a UI where users can connect third-party applications. This page will list available integrations and guide the user through the OAuth or API key configuration process for each one.
     priority: medium
-    tags: [frontend, backend]
-    labels: [area:frontend, type:feature, priority:medium]
+    dependencies: ['App Workspaces', 'Integrations framework (webhooks, external apps)']
+    labels: [frontend, feature, medium]
 
   - title: App Search helper
-    description: Add global search across projects, workspaces, and users.
+    description: |
+      Implement a global search feature using a Shadcn `Command` component. Create a Next.js API route that queries different Supabase tables (projects, users, etc.) based on the user's input to provide comprehensive search results.
     priority: medium
-    tags: [frontend, backend]
-    labels: [area:frontend, type:feature, priority:medium]
+    dependencies: ['Global UI components library', 'Supabase setup (migrations, seed, RLS policies)']
+    labels: [frontend, feature, medium]
 
   - title: App Notifications
-    description: Implement real-time and in-app notifications system.
+    description: |
+      Create an in-app notification system. Use Supabase Realtime to subscribe to changes in a `notifications` table. When a new notification is inserted for a user, display it in the UI using a Shadcn `Toast` or a dedicated notification popover.
     priority: medium
-    tags: [frontend, backend]
-    labels: [area:frontend, type:feature, priority:medium]
+    dependencies: ['Supabase setup (migrations, seed, RLS policies)', 'Global UI components library']
+    labels: [frontend, feature, medium]
+
+  - title: Push notifications system (Google FCM)
+    description: |
+      Integrate Firebase Cloud Messaging (FCM) for web push notifications. Create a service worker to handle incoming messages. In your Next.js app, prompt users for permission and send the FCM token to your backend to be stored in Supabase.
+    priority: high
+    dependencies: ['Progressive Web App (PWA) features', 'Supabase setup (migrations, seed, RLS policies)']
+    blocks: ['Push notification preferences', 'Notification analytics']
+    labels: [frontend, feature, high]
+
+  - title: Push notification preferences
+    description: |
+      Build a settings page where users can manage their push notification preferences. This UI, built with Shadcn components, should allow users to toggle different notification categories (e.g., new comments, system alerts) on or off.
+    priority: medium
+    dependencies: ['Push notifications system (Google FCM)', 'App Account settings']
+    blocks: []
+    labels: [frontend, feature, medium]
+
+  - title: Notification analytics & delivery tracking
+    description: |
+      Log notification events (e.g., sent, delivered, opened) to a Supabase table. Create a Supabase database function or a scheduled job to aggregate this data, providing insights into delivery rates and user engagement.
+    priority: medium
+    dependencies: ['Push notifications system (Google FCM)', 'Logging and monitoring baseline']
+    blocks: []
+    labels: [backend, feature, medium]
+
+  - title: Email notification system
+    description: |
+      Set up an email service like Resend or Postmark. Create Next.js API routes that trigger emails for specific events (e.g., welcome email, weekly summary). Use React Email to build beautiful, component-based email templates.
+    priority: high
+    dependencies: ['Supabase email templates customization']
+    blocks: ['Email notification preferences']
+    labels: [backend, feature, high]
+
+  - title: Email notification preferences
+    description: |
+      On the user settings page, add a section for email notification preferences. Allow users to subscribe or unsubscribe from different types of emails (e.g., newsletters, product updates) by updating their preferences in a Supabase table.
+    priority: medium
+    dependencies: ['Email notification system', 'App Account settings']
+    blocks: []
+    labels: [frontend, feature, medium]
 
   - title: App Account settings
-    description: User account and preferences management page.
+    description: |
+      Create a dedicated account settings page where users can update their profile information (name, avatar), change their password, and manage other personal preferences. All data should be securely stored in the Supabase `auth.users` table or a related `profiles` table.
     priority: high
-    tags: [frontend, auth]
-    labels: [area:frontend, type:feature, priority:medium]
+    dependencies: ['Core Auth setup', 'Global UI components library']
+    labels: [frontend, feature, medium]
 
   - title: Global UI components library
-    description: Build a shared component library for consistent UI patterns.
+    description: |
+      Establish a shared component library using Shadcn as a base. Organize components in a `packages/ui` directory within a monorepo. Use Storybook to document and visually test components in isolation, ensuring consistency across the application.
     priority: high
-    tags: [frontend, foundation]
-    labels: [area:frontend, type:task, priority:high]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [frontend, task, high]
 
   - title: Dark/light theme support
-    description: Implement theme switching and persist user preference.
+    description: |
+      Implement a theme toggle using `next-themes`. Configure Tailwind CSS for dark mode (`dark:` variants) and use CSS variables to define theme colors, allowing for easy switching between light and dark modes while respecting user's system preferences.
     priority: low
-    tags: [frontend]
-    labels: [area:frontend, type:design, priority:low]
+    dependencies: ['Global UI components library']
+    labels: [frontend, design, low]
 
   - title: Frontend performance optimization
-    description: Add lazy loading, bundle splitting, and image optimization.
+    description: |
+      Leverage Next.js features like route-based code splitting (`next/dynamic`) for lazy loading components. Use the built-in Image component for automatic image optimization. Analyze bundle sizes with `@next/bundle-analyzer` to identify and trim down large dependencies.
     priority: medium
-    tags: [frontend, ops]
-    labels: [area:frontend, type:task, priority:medium]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [frontend, task, medium]
 
   - title: Progressive Web App (PWA) features
-    description: Add PWA capabilities, offline support, and mobile app-like experience.
+    description: |
+      Use the `next-pwa` package to add PWA capabilities to your Next.js application. This includes generating a manifest file and setting up a service worker to enable offline support and make the application installable on mobile devices.
     priority: medium
-    tags: [frontend, ops]
-    labels: [area:frontend, type:feature, priority:medium]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [frontend, feature, medium]
+
+  - title: PWA manifest & service worker setup
+    description: |
+      Configure the `pwa` object in `next.config.js` to define the application's name, icons, and theme colors in the `manifest.json` file. Set up the service worker to cache static assets and provide a basic offline experience.
+    priority: high
+    dependencies: ['Progressive Web App (PWA) features']
+    blocks: ['PWA offline data sync', 'PWA installation prompts']
+    labels: [frontend, config, high]
+
+  - title: PWA offline data sync
+    description: |
+      Implement an offline caching strategy using the service worker. For data, consider using a library like `Dexie.js` (IndexedDB wrapper) to store data fetched from Supabase locally. When the application is online, sync any local changes back to the database.
+    priority: high
+    dependencies: ['PWA manifest & service worker setup', 'Supabase setup (migrations, seed, RLS policies)']
+    blocks: ['PWA background sync']
+    labels: [frontend, feature, high]
+
+  - title: PWA background sync
+    description: |
+      Use the Background Sync API within the service worker to queue failed API requests (e.g., creating a new item while offline). The service worker will automatically retry these requests once the network connection is restored.
+    priority: medium
+    dependencies: ['PWA offline data sync']
+    blocks: []
+    labels: [frontend, feature, medium]
+
+  - title: PWA installation prompts
+    description: |
+      Implement a custom "Add to Home Screen" prompt to encourage users to install the PWA. Listen for the `beforeinstallprompt` event and show a button or banner in the UI that, when clicked, triggers the installation dialog.
+    priority: medium
+    dependencies: ['PWA manifest & service worker setup']
+    blocks: []
+    labels: [frontend, feature, medium]
+
+  - title: PWA performance optimization
+    description: |
+      Fine-tune the service worker's caching strategy. Use a `stale-while-revalidate` policy for frequently changing content and a `cache-first` policy for static assets like fonts and icons to optimize load times and offline availability.
+    priority: medium
+    dependencies: ['PWA manifest & service worker setup', 'Frontend performance optimization']
+    blocks: []
+    labels: [frontend, task, medium]
 
   - title: User feedback & support system
-    description: Implement in-app feedback, support ticket system, and user communication tools.
+    description: |
+      Integrate a third-party support tool like Intercom or Crisp. Alternatively, build a simple feedback form in the app that submits data to a Next.js API route, which then stores the feedback in a Supabase table or forwards it to a support email address.
     priority: medium
-    tags: [frontend, admin]
-    labels: [area:frontend, type:feature, priority:medium]
+    dependencies: ['Global UI components library', 'Supabase setup (migrations, seed, RLS policies)']
+    labels: [frontend, feature, medium]
+
+  - title: User satisfaction survey system
+    description: |
+      Create a reusable React component for displaying satisfaction surveys (e.g., CSAT, NPS). Use a Shadcn `Dialog` or `Popover` to present the survey to users at key moments in their journey. Store responses in a dedicated Supabase table.
+    priority: high
+    dependencies: ['Global UI components library', 'Supabase setup (migrations, seed, RLS policies)']
+    blocks: ['Satisfaction analytics dashboard', 'Satisfaction response automation']
+    labels: [frontend, feature, high]
+
+  - title: Satisfaction analytics dashboard
+    description: |
+      Build a dashboard in the admin panel to visualize user satisfaction data. Use a charting library like `recharts` or `tremor` to display metrics and trends from the satisfaction data stored in Supabase.
+    priority: high
+    dependencies: ['User satisfaction survey system', 'Admin dashboard base']
+    blocks: ['Satisfaction response automation']
+    labels: [backend, feature, high]
+
+  - title: Satisfaction response automation
+    description: |
+      Create a Supabase Database Function that triggers when a new, low-satisfaction survey response is submitted. This function can then call a Supabase Edge Function to send an alert to a Slack channel or create a ticket in a support system.
+    priority: medium
+    dependencies: ['Satisfaction analytics dashboard', 'Webhook system & event streaming']
+    blocks: []
+    labels: [backend, feature, medium]
+
+  - title: NPS (Net Promoter Score) tracking
+    description: |
+      Adapt the user satisfaction survey system to specifically handle NPS surveys. Implement the logic to categorize responses as Detractors, Passives, and Promoters, and calculate the overall NPS score.
+    priority: medium
+    dependencies: ['User satisfaction survey system']
+    blocks: []
+    labels: [frontend, feature, medium]
 
   - title: A/B testing framework
-    description: Set up A/B testing infrastructure for feature flags and experimentation.
+    description: |
+      Integrate a feature flagging and A/B testing service like Vercel Edge Config with Statsig, or LaunchDarkly. Wrap new features or UI changes in flags to control their visibility and run experiments to measure their impact on key metrics.
     priority: low
-    tags: [frontend, monitoring]
-    labels: [area:frontend, type:feature, priority:low]
+    dependencies: ['Project scaffolding and base folder structure']
+    labels: [frontend, feature, low]
 
   - title: Legal document display system
-    description: Frontend system to display current and historical versions of terms, privacy policy, and legal documents.
+    description: |
+      Create a dynamic route in Next.js (e.g., `/legal/[slug]`) that fetches and displays legal documents from your backend. Implement a feature to view different versions of a document, allowing for transparency and historical record-keeping.
     priority: high
-    tags: [frontend, compliance]
     dependencies:
-      ['Privacy policy & legal pages', 'Global UI components library']
+      ['Legal document API & storage', 'Global UI components library']
     blocks: []
-    labels: [area:frontend, type:feature, priority:medium]
+    labels: [frontend, feature, medium]
 
   - title: User consent UI & workflows
-    description: User interface for accepting/rejecting terms, managing consent preferences, and handling re-consent prompts.
+    description: |
+      When a user logs in, check if they have consented to the latest version of the legal documents. If not, display a modal dialog (using Shadcn's `Dialog`) that blocks app access until they review and accept the new terms.
     priority: high
-    tags: [frontend, compliance, auth]
-    dependencies: ['User consent management', 'Core Auth setup']
+    dependencies: ['Legal document API & storage', 'Core Auth setup', 'Global UI components library']
     blocks: []
-    labels: [area:frontend, type:feature, priority:high]
+    labels: [frontend, feature, high]
 
 Admin Panel:
   - title: Admin dashboard base
-    description: Core Admin structure with authentication and role-based access.
+    description: |
+      Create a separate Next.js application for the admin panel. Secure it using Supabase Auth and implement role-based access control, ensuring only users with an 'admin' role can access it. Use Shadcn components for a consistent UI.
     priority: critical
-    tags: [admin, auth, security]
-    labels: [area:admin, type:feature, priority:high]
+    dependencies: ['Project scaffolding and base folder structure', 'Core Auth setup']
+    labels: [admin, feature, high]
 
   - title: Custom themes via Admin
-    description: Enable UI color, logo, and style overrides per tenant.
+    description: |
+      Allow admins to customize the application's appearance. Create an interface where they can set primary colors, upload a logo, etc. Store these settings in a Supabase table and serve them to the main app, applying them using CSS variables.
     priority: medium
-    tags: [admin, frontend]
-    labels: [area:admin, type:feature, priority:medium]
+    dependencies: ['Admin dashboard base', 'Supabase setup (migrations, seed, RLS policies)']
+    labels: [admin, feature, medium]
 
   - title: Admin → Landing page theme editor
-    description: Allow editing of landing page themes directly from Admin.
+    description: |
+      Build a simple content management system within the admin panel for the marketing landing page. Allow admins to edit text, images, and other content, which is then fetched and rendered by the main Next.js application.
     priority: medium
-    tags: [admin, frontend]
-    labels: [area:admin, type:design, priority:medium]
+    dependencies: ['Admin dashboard base']
+    labels: [admin, design, medium]
 
   - title: Admin → Email theme editor
-    description: Enable customization of email templates.
+    description: |
+      Create an interface where admins can customize email templates. This could involve simple text edits or a more advanced editor that allows for modifying React Email components, providing flexibility for branding.
     priority: medium
-    tags: [admin, backend]
-    labels: [area:admin, type:design, priority:medium]
+    dependencies: ['Admin dashboard base', 'Email notification system']
+    labels: [admin, design, medium]
 
   - title: Manage integrations & API keys via Admin
-    description: View, configure, and revoke integration API keys.
+    description: |
+      Develop a section in the admin panel to manage system-wide API keys for third-party integrations. Ensure keys are stored securely (e.g., using Supabase's secrets management) and are never exposed on the client-side.
     priority: medium
-    tags: [admin, backend, security]
-    labels: [area:admin, type:feature, priority:medium]
+    dependencies: ['Admin dashboard base', 'Configurable AI integrations']
+    labels: [admin, feature, medium]
 
   - title: Monitor tenants and usage metrics
-    description: Display tenant-level analytics, activity, and billing info.
+    description: |
+      Create a dashboard for admins to view key metrics for each tenant or workspace. This involves writing Supabase SQL queries to aggregate data such as user count, project count, and feature usage.
     priority: low
-    tags: [admin, monitoring]
-    labels: [area:admin, type:feature, priority:low]
+    dependencies: ['Admin dashboard base', 'App Workspaces']
+    labels: [admin, feature, low]
 
   - title: Analytics & reporting dashboard
-    description: Implement business metrics, user analytics, and revenue reporting dashboards.
+    description: |
+      Build a comprehensive analytics dashboard showing business metrics like Monthly Recurring Revenue (MRR), churn rate, and user growth. Fetch data from both Stripe (for revenue) and Supabase (for user data).
     priority: medium
-    tags: [admin, monitoring]
-    labels: [area:admin, type:feature, priority:medium]
+    dependencies: ['Admin dashboard base', 'Stripe core integration']
+    labels: [admin, feature, medium]
 
   - title: Customer success metrics
-    description: Track user engagement, feature adoption, and customer health scores.
+    description: |
+      Define and track metrics that indicate customer health, such as daily/monthly active users (DAU/MAU), feature adoption rates, and session duration. This data will help the customer success team identify at-risk accounts.
     priority: medium
-    tags: [admin, monitoring]
-    labels: [area:admin, type:analytics, priority:medium]
+    dependencies: ['Admin dashboard base', 'Logging and monitoring baseline']
+    labels: [admin, analytics, medium]
 
   - title: Terms versioning system
-    description: Admin interface to create, version, and manage terms of service, privacy policy, and legal documents.
+    description: |
+      In the admin panel, build a CRUD interface for managing legal documents. Each document should have a version number and content. When a new version is published, it becomes the new "active" version that users must consent to.
     priority: high
-    tags: [admin, compliance, backend]
-    dependencies: ['Privacy policy & legal pages', 'Admin dashboard base']
+    dependencies: ['Admin dashboard base', 'Supabase setup (migrations, seed, RLS policies)']
     blocks: ['User consent management', 'Legal document tracking']
-    labels: [area:admin, type:feature, priority:high]
+    labels: [admin, feature, high]
 
   - title: User consent management
-    description: System for users to accept/reject new terms, track consent history, and handle re-consent workflows.
+    description: |
+      Develop the backend logic to track which user has consented to which version of a legal document. When a user accepts the terms, a record should be created in a `user_consents` table with the user ID, document ID, and version number.
     priority: high
-    tags: [admin, compliance, backend, frontend]
-    dependencies: ['Terms versioning system', 'Core Auth setup']
+    dependencies: ['Terms versioning system']
     blocks: []
-    labels: [area:admin, type:feature, priority:high]
+    labels: [admin, feature, high]
 
   - title: Legal document tracking
-    description: Track which users have accepted which versions of terms, privacy policy, and other legal documents.
+    description: |
+      Create an interface in the admin panel where an administrator can look up a user and see a history of all the legal documents they have consented to, including the version and the timestamp of their consent.
     priority: medium
-    tags: [admin, compliance, backend]
-    dependencies: ['Terms versioning system', 'User consent management']
+    dependencies: ['User consent management']
     blocks: []
-    labels: [area:admin, type:feature, priority:medium]
+    labels: [admin, feature, medium]
 
 CI/CD:
   - title: CI pipeline (lint, test, build)
-    description: Add GitHub Actions or similar CI workflow to automate tests and builds.
+    description: |
+      Set up a GitHub Actions workflow that triggers on every push and pull request. This workflow should run jobs to install dependencies, run the linter (ESLint), execute unit tests (Vitest), and perform a production build (`next build`) to catch errors early.
     priority: critical
-    tags: [ops, foundation]
-    labels: [area:ci-cd, type:task, priority:high]
+    dependencies: ['Project scaffolding and base folder structure', 'Unit tests & Codecov integration']
+    labels: [ci-cd, task, high]
 
   - title: CD setup (Vercel + Supabase deploy)
-    description: Automate deployment for frontend and backend environments.
+    description: |
+      Connect your GitHub repository to Vercel for automated deployments. Configure production deployments from the `main` branch and preview deployments for every pull request. Set up the Supabase GitHub Action to deploy database migrations automatically when changes are merged.
     priority: critical
-    tags: [ops, foundation]
-    labels: [area:ci-cd, type:task, priority:high]
+    dependencies: ['CI pipeline (lint, test, build)', 'Supabase setup (migrations, seed, RLS policies)']
+    labels: [ci-cd, task, high]
 
   - title: Automated e2e testing
-    description: Add Playwright or Cypress for end-to-end testing in CI.
+    description: |
+      Set up Playwright for end-to-end testing. Write test scripts for critical user flows like sign-up, login, and core feature usage. Integrate this into your GitHub Actions pipeline to run against Vercel's preview deployments.
     priority: medium
-    tags: [ops, frontend]
-    labels: [area:ci-cd, type:testing, priority:medium]
+    dependencies: ['CD setup (Vercel + Supabase deploy)']
+    labels: [ci-cd, testing, medium]
 
   - title: Semantic-release automation
-    description: Automatically tag and release versions after CI passes.
+    description: |
+      Configure a GitHub Action to run the `semantic-release` command. This job should only run on the `main` branch after all tests have passed. It will automatically create a new version tag, generate release notes, and publish a new GitHub release.
     priority: medium
-    tags: [ops, foundation]
-    labels: [area:ci-cd, type:config, priority:medium]
+    dependencies: ['Conventional commits & semantic-release setup', 'CD setup (Vercel + Supabase deploy)']
+    labels: [ci-cd, config, medium]
 
 Documentation:
   - title: Developer docs
-    description: Document environment setup, scripts, and conventions.
+    description: |
+      Create a `CONTRIBUTING.md` file detailing how to set up the local development environment, including installing dependencies, setting up Supabase locally via Docker, and running the application. Document key scripts and coding conventions.
     priority: high
-    tags: [foundation, ops]
-    labels: [area:docs, type:task, priority:high]
+    dependencies: ['Project scaffolding and base folder structure', 'Supabase setup (migrations, seed, RLS policies)']
+    labels: [docs, task, high]
 
   - title: API & integration docs
-    description: Document API endpoints, authentication, and integration workflows.
+    description: |
+      Use a tool like Swagger or OpenAPI to document your public-facing API routes. For each endpoint, document the required parameters, expected request body, and example responses. Host this documentation publicly.
     priority: medium
-    tags: [backend, ops]
-    labels: [area:docs, type:task, priority:medium]
+    dependencies: ['API versioning & deprecation strategy']
+    labels: [docs, task, medium]
 
   - title: User onboarding documentation
-    description: Create end-user guides and quick start tutorials.
+    description: |
+      Create a user-facing help center or documentation site. Write clear, step-by-step guides for common tasks and provide tutorials for new users to help them get started with the application quickly.
     priority: medium
-    tags: [frontend, admin]
-    labels: [area:docs, type:task, priority:medium]
+    dependencies: ['App onboarding flow']
+    labels: [docs, task, medium]
 
   - title: Admin usage guide
-    description: Document how to use Admin features and manage tenants.
+    description: |
+      Create detailed documentation for all features within the admin panel. This guide should explain how to manage users, configure settings, and interpret the analytics dashboards, serving as a reference for the administrative team.
     priority: medium
-    tags: [admin, ops]
-    labels: [area:docs, type:task, priority:medium]
+    dependencies: ['Admin dashboard base']
+    labels: [docs, task, medium]
 
   - title: Contribution guidelines
-    description: Add contributing.md, code of conduct, and PR templates.
+    description: |
+      In your `CONTRIBUTING.md`, clearly define the process for submitting pull requests. Include instructions on forking the repository, creating a new branch, and following the pull request template. Link to the Code of Conduct.
     priority: low
-    tags: [foundation, ops]
-    labels: [area:docs, type:task, priority:low]
+    dependencies: ['Developer docs']
+    labels: [docs, task, low]
