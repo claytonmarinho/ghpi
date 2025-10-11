@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/claytonmarinho/ghpi/compare/v1.0.0...v1.0.1) (2025-10-11)
+
+### Bug Fixes
+
+- regenerate package-lock.json to sync with package.json ([7f76745](https://github.com/claytonmarinho/ghpi/commit/7f76745af589a557ef8b6ce96c6d7fa68ffd2588))
+
 # 1.0.0 (2025-10-10)
 
 ### Features

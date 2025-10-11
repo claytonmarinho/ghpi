@@ -1,6 +1,6 @@
 {
   "name": "ghpi",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "main": "dist/index.js",
   "description": "A Node.js package that imports issues from a YAML file into a GitHub repository using the GitHub API",
