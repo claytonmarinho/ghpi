@@ -14,6 +14,13 @@ A Node package that imports issues from a YAML file into a GitHub repository usi
 > ⚠️ **EXPERIMENTAL**  
 > This project was created as a testing experiment using Claude Sonnet 4.5. It is not very well tested yet, so please use cautiously, especially when trying to update existing projects. I recommend trying it first in personal projects or accounts.
 
+## 📝 TODO
+
+- **Issue relation** - It seems not yet available by GH api or cli.
+- **Interactive mode** - You can decide step by step which issues to keep or overwrite
+
+Accepting improvement ideas
+
 ## 🚀 Quick Start
 
 ### Get GitHub Personal Access Token
