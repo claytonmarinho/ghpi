@@ -1,3 +1,9 @@
+## [1.0.3](https://github.com/claytonmarinho/ghpi/compare/v1.0.2...v1.0.3) (2025-10-12)
+
+### Bug Fixes
+
+- fix ci and lint ([17f24d4](https://github.com/claytonmarinho/ghpi/commit/17f24d4da910d60e19d83f679e39686a64a7f191))
+
 ## [1.0.2](https://github.com/claytonmarinho/ghpi/compare/v1.0.1...v1.0.2) (2025-10-11)
 
 ## [1.0.1](https://github.com/claytonmarinho/ghpi/compare/v1.0.0...v1.0.1) (2025-10-11)
