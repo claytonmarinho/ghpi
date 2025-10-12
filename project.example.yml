@@ -32,7 +32,11 @@ Foundation / Setup:
     description: |
       Configure GitHub branch protection rules for `main` and `develop` branches. Require status checks (e.g., linting, testing, builds) to pass and mandate at least one code review before merging. This prevents broken code from reaching production.
     priority: critical
-    dependencies: ['Project scaffolding and base folder structure', 'CI pipeline (lint, test, build)']
+    dependencies:
+      [
+        'Project scaffolding and base folder structure',
+        'CI pipeline (lint, test, build)',
+      ]
     labels: [foundation, config, high]
 
   - title: Unit tests & Codecov integration
@@ -88,7 +92,11 @@ Foundation / Setup:
     description: |
       Implement a simple telemetry system using a privacy-focused analytics tool like PostHog or Vercel Analytics. Ensure that tracking is disabled by default and only enabled after explicit user consent, managed via a state management solution.
     priority: low
-    dependencies: ['Project scaffolding and base folder structure', 'Cookies consent banner']
+    dependencies:
+      [
+        'Project scaffolding and base folder structure',
+        'Cookies consent banner',
+      ]
     labels: [foundation, feature, low]
 
   - title: Security headers & CSP setup
@@ -102,7 +110,11 @@ Foundation / Setup:
     description: |
       Implement core GDPR requirements. This involves creating a data processing inventory, ensuring user consent is obtained for data collection, and establishing a process for handling Data Subject Access Requests (DSARs), such as the right to be forgotten.
     priority: critical
-    dependencies: ['Project scaffolding and base folder structure', 'Privacy policy & legal pages']
+    dependencies:
+      [
+        'Project scaffolding and base folder structure',
+        'Privacy policy & legal pages',
+      ]
     labels: [foundation, compliance, high]
 
   - title: Privacy policy & legal pages
@@ -125,7 +137,11 @@ Foundation / Setup:
     description: |
       Use the Vercel CLI and `vercel.json` for project configuration. For more complex needs like managing Supabase resources (e.g., storage buckets), use the Supabase CLI or Terraform Provider to define infrastructure declaratively.
     priority: high
-    dependencies: ['Project scaffolding and base folder structure', 'Supabase setup (migrations, seed, RLS policies)']
+    dependencies:
+      [
+        'Project scaffolding and base folder structure',
+        'Supabase setup (migrations, seed, RLS policies)',
+      ]
     labels: [foundation, devops, high]
 
   - title: Secrets management
@@ -259,7 +275,11 @@ Authentication & Authorization:
     description: |
       Integrate Supabase Auth using the `@supabase/auth-helpers-nextjs` library. Build UI components for sign-up, sign-in, and password reset using Shadcn components. Configure email/password, magic link, and OAuth providers (e.g., Google, GitHub) in the Supabase dashboard.
     priority: critical
-    dependencies: ['Supabase setup (migrations, seed, RLS policies)', 'Global UI components library']
+    dependencies:
+      [
+        'Supabase setup (migrations, seed, RLS policies)',
+        'Global UI components library',
+      ]
     labels: [auth, feature, high]
 
   - title: Two-Factor Authentication (2FA) requirement
@@ -294,14 +314,19 @@ Authentication & Authorization:
     description: |
       Conduct a thorough review of all Row Level Security policies. Ensure that policies correctly use `auth.uid()` to restrict data access to the authenticated user and properly handle multi-tenancy rules based on workspace or team IDs.
     priority: high
-    dependencies: ['Supabase setup (migrations, seed, RLS policies)', 'Role-based access control (RBAC)']
+    dependencies:
+      [
+        'Supabase setup (migrations, seed, RLS policies)',
+        'Role-based access control (RBAC)',
+      ]
     labels: [auth, security, medium]
 
   - title: Role-based access control (RBAC)
     description: |
       Implement RBAC by creating `roles` and `permissions` tables in Supabase. Assign roles to users within a workspace. Use RLS policies and server-side checks to enforce permissions based on the user's role.
     priority: critical
-    dependencies: ['Supabase setup (migrations, seed, RLS policies)', 'App Workspaces']
+    dependencies:
+      ['Supabase setup (migrations, seed, RLS policies)', 'App Workspaces']
     labels: [auth, feature, high]
 
   - title: Session management & refresh tokens
@@ -330,7 +355,11 @@ Billing / Monetization:
     description: |
       In API routes or server components that provide access to premium features, fetch the user's current subscription status from your Supabase database (synced via Stripe webhooks). Deny access if the user's plan does not include the feature.
     priority: critical
-    dependencies: ['Stripe plans configuration', 'Feature configuration system (Plans vs Features)']
+    dependencies:
+      [
+        'Stripe plans configuration',
+        'Feature configuration system (Plans vs Features)',
+      ]
     labels: [billing, feature, high]
 
   - title: Billing page in app
@@ -373,7 +402,12 @@ Frontend / App:
     description: |
       Implement multi-tenancy by creating a `workspaces` table in Supabase. Associate users with workspaces via a junction table. Build a UI component, possibly using a Shadcn `DropdownMenu`, to allow users to switch between the workspaces they are a member of.
     priority: critical
-    dependencies: ['Supabase setup (migrations, seed, RLS policies)', 'Global UI components library', 'Core Auth setup']
+    dependencies:
+      [
+        'Supabase setup (migrations, seed, RLS policies)',
+        'Global UI components library',
+        'Core Auth setup',
+      ]
     labels: [frontend, feature, high]
 
   - title: App Workspace → Projects
@@ -394,28 +428,41 @@ Frontend / App:
     description: |
       Build a UI where users can connect third-party applications. This page will list available integrations and guide the user through the OAuth or API key configuration process for each one.
     priority: medium
-    dependencies: ['App Workspaces', 'Integrations framework (webhooks, external apps)']
+    dependencies:
+      ['App Workspaces', 'Integrations framework (webhooks, external apps)']
     labels: [frontend, feature, medium]
 
   - title: App Search helper
     description: |
       Implement a global search feature using a Shadcn `Command` component. Create a Next.js API route that queries different Supabase tables (projects, users, etc.) based on the user's input to provide comprehensive search results.
     priority: medium
-    dependencies: ['Global UI components library', 'Supabase setup (migrations, seed, RLS policies)']
+    dependencies:
+      [
+        'Global UI components library',
+        'Supabase setup (migrations, seed, RLS policies)',
+      ]
     labels: [frontend, feature, medium]
 
   - title: App Notifications
     description: |
       Create an in-app notification system. Use Supabase Realtime to subscribe to changes in a `notifications` table. When a new notification is inserted for a user, display it in the UI using a Shadcn `Toast` or a dedicated notification popover.
     priority: medium
-    dependencies: ['Supabase setup (migrations, seed, RLS policies)', 'Global UI components library']
+    dependencies:
+      [
+        'Supabase setup (migrations, seed, RLS policies)',
+        'Global UI components library',
+      ]
     labels: [frontend, feature, medium]
 
   - title: Push notifications system (Google FCM)
     description: |
       Integrate Firebase Cloud Messaging (FCM) for web push notifications. Create a service worker to handle incoming messages. In your Next.js app, prompt users for permission and send the FCM token to your backend to be stored in Supabase.
     priority: high
-    dependencies: ['Progressive Web App (PWA) features', 'Supabase setup (migrations, seed, RLS policies)']
+    dependencies:
+      [
+        'Progressive Web App (PWA) features',
+        'Supabase setup (migrations, seed, RLS policies)',
+      ]
     blocks: ['Push notification preferences', 'Notification analytics']
     labels: [frontend, feature, high]
 
@@ -423,7 +470,8 @@ Frontend / App:
     description: |
       Build a settings page where users can manage their push notification preferences. This UI, built with Shadcn components, should allow users to toggle different notification categories (e.g., new comments, system alerts) on or off.
     priority: medium
-    dependencies: ['Push notifications system (Google FCM)', 'App Account settings']
+    dependencies:
+      ['Push notifications system (Google FCM)', 'App Account settings']
     blocks: []
     labels: [frontend, feature, medium]
 
@@ -431,7 +479,11 @@ Frontend / App:
     description: |
       Log notification events (e.g., sent, delivered, opened) to a Supabase table. Create a Supabase database function or a scheduled job to aggregate this data, providing insights into delivery rates and user engagement.
     priority: medium
-    dependencies: ['Push notifications system (Google FCM)', 'Logging and monitoring baseline']
+    dependencies:
+      [
+        'Push notifications system (Google FCM)',
+        'Logging and monitoring baseline',
+      ]
     blocks: []
     labels: [backend, feature, medium]
 
@@ -498,7 +550,11 @@ Frontend / App:
     description: |
       Implement an offline caching strategy using the service worker. For data, consider using a library like `Dexie.js` (IndexedDB wrapper) to store data fetched from Supabase locally. When the application is online, sync any local changes back to the database.
     priority: high
-    dependencies: ['PWA manifest & service worker setup', 'Supabase setup (migrations, seed, RLS policies)']
+    dependencies:
+      [
+        'PWA manifest & service worker setup',
+        'Supabase setup (migrations, seed, RLS policies)',
+      ]
     blocks: ['PWA background sync']
     labels: [frontend, feature, high]
 
@@ -522,7 +578,11 @@ Frontend / App:
     description: |
       Fine-tune the service worker's caching strategy. Use a `stale-while-revalidate` policy for frequently changing content and a `cache-first` policy for static assets like fonts and icons to optimize load times and offline availability.
     priority: medium
-    dependencies: ['PWA manifest & service worker setup', 'Frontend performance optimization']
+    dependencies:
+      [
+        'PWA manifest & service worker setup',
+        'Frontend performance optimization',
+      ]
     blocks: []
     labels: [frontend, task, medium]
 
@@ -530,15 +590,24 @@ Frontend / App:
     description: |
       Integrate a third-party support tool like Intercom or Crisp. Alternatively, build a simple feedback form in the app that submits data to a Next.js API route, which then stores the feedback in a Supabase table or forwards it to a support email address.
     priority: medium
-    dependencies: ['Global UI components library', 'Supabase setup (migrations, seed, RLS policies)']
+    dependencies:
+      [
+        'Global UI components library',
+        'Supabase setup (migrations, seed, RLS policies)',
+      ]
     labels: [frontend, feature, medium]
 
   - title: User satisfaction survey system
     description: |
       Create a reusable React component for displaying satisfaction surveys (e.g., CSAT, NPS). Use a Shadcn `Dialog` or `Popover` to present the survey to users at key moments in their journey. Store responses in a dedicated Supabase table.
     priority: high
-    dependencies: ['Global UI components library', 'Supabase setup (migrations, seed, RLS policies)']
-    blocks: ['Satisfaction analytics dashboard', 'Satisfaction response automation']
+    dependencies:
+      [
+        'Global UI components library',
+        'Supabase setup (migrations, seed, RLS policies)',
+      ]
+    blocks:
+      ['Satisfaction analytics dashboard', 'Satisfaction response automation']
     labels: [frontend, feature, high]
 
   - title: Satisfaction analytics dashboard
@@ -553,7 +622,8 @@ Frontend / App:
     description: |
       Create a Supabase Database Function that triggers when a new, low-satisfaction survey response is submitted. This function can then call a Supabase Edge Function to send an alert to a Slack channel or create a ticket in a support system.
     priority: medium
-    dependencies: ['Satisfaction analytics dashboard', 'Webhook system & event streaming']
+    dependencies:
+      ['Satisfaction analytics dashboard', 'Webhook system & event streaming']
     blocks: []
     labels: [backend, feature, medium]
 
@@ -585,7 +655,12 @@ Frontend / App:
     description: |
       When a user logs in, check if they have consented to the latest version of the legal documents. If not, display a modal dialog (using Shadcn's `Dialog`) that blocks app access until they review and accept the new terms.
     priority: high
-    dependencies: ['Legal document API & storage', 'Core Auth setup', 'Global UI components library']
+    dependencies:
+      [
+        'Legal document API & storage',
+        'Core Auth setup',
+        'Global UI components library',
+      ]
     blocks: []
     labels: [frontend, feature, high]
 
@@ -594,14 +669,19 @@ Admin Panel:
     description: |
       Create a separate Next.js application for the admin panel. Secure it using Supabase Auth and implement role-based access control, ensuring only users with an 'admin' role can access it. Use Shadcn components for a consistent UI.
     priority: critical
-    dependencies: ['Project scaffolding and base folder structure', 'Core Auth setup']
+    dependencies:
+      ['Project scaffolding and base folder structure', 'Core Auth setup']
     labels: [admin, feature, high]
 
   - title: Custom themes via Admin
     description: |
       Allow admins to customize the application's appearance. Create an interface where they can set primary colors, upload a logo, etc. Store these settings in a Supabase table and serve them to the main app, applying them using CSS variables.
     priority: medium
-    dependencies: ['Admin dashboard base', 'Supabase setup (migrations, seed, RLS policies)']
+    dependencies:
+      [
+        'Admin dashboard base',
+        'Supabase setup (migrations, seed, RLS policies)',
+      ]
     labels: [admin, feature, medium]
 
   - title: Admin → Landing page theme editor
@@ -650,7 +730,11 @@ Admin Panel:
     description: |
       In the admin panel, build a CRUD interface for managing legal documents. Each document should have a version number and content. When a new version is published, it becomes the new "active" version that users must consent to.
     priority: high
-    dependencies: ['Admin dashboard base', 'Supabase setup (migrations, seed, RLS policies)']
+    dependencies:
+      [
+        'Admin dashboard base',
+        'Supabase setup (migrations, seed, RLS policies)',
+      ]
     blocks: ['User consent management', 'Legal document tracking']
     labels: [admin, feature, high]
 
@@ -675,14 +759,22 @@ CI/CD:
     description: |
       Set up a GitHub Actions workflow that triggers on every push and pull request. This workflow should run jobs to install dependencies, run the linter (ESLint), execute unit tests (Vitest), and perform a production build (`next build`) to catch errors early.
     priority: critical
-    dependencies: ['Project scaffolding and base folder structure', 'Unit tests & Codecov integration']
+    dependencies:
+      [
+        'Project scaffolding and base folder structure',
+        'Unit tests & Codecov integration',
+      ]
     labels: [ci-cd, task, high]
 
   - title: CD setup (Vercel + Supabase deploy)
     description: |
       Connect your GitHub repository to Vercel for automated deployments. Configure production deployments from the `main` branch and preview deployments for every pull request. Set up the Supabase GitHub Action to deploy database migrations automatically when changes are merged.
     priority: critical
-    dependencies: ['CI pipeline (lint, test, build)', 'Supabase setup (migrations, seed, RLS policies)']
+    dependencies:
+      [
+        'CI pipeline (lint, test, build)',
+        'Supabase setup (migrations, seed, RLS policies)',
+      ]
     labels: [ci-cd, task, high]
 
   - title: Automated e2e testing
@@ -696,7 +788,11 @@ CI/CD:
     description: |
       Configure a GitHub Action to run the `semantic-release` command. This job should only run on the `main` branch after all tests have passed. It will automatically create a new version tag, generate release notes, and publish a new GitHub release.
     priority: medium
-    dependencies: ['Conventional commits & semantic-release setup', 'CD setup (Vercel + Supabase deploy)']
+    dependencies:
+      [
+        'Conventional commits & semantic-release setup',
+        'CD setup (Vercel + Supabase deploy)',
+      ]
     labels: [ci-cd, config, medium]
 
 Documentation:
@@ -704,7 +800,11 @@ Documentation:
     description: |
       Create a `CONTRIBUTING.md` file detailing how to set up the local development environment, including installing dependencies, setting up Supabase locally via Docker, and running the application. Document key scripts and coding conventions.
     priority: high
-    dependencies: ['Project scaffolding and base folder structure', 'Supabase setup (migrations, seed, RLS policies)']
+    dependencies:
+      [
+        'Project scaffolding and base folder structure',
+        'Supabase setup (migrations, seed, RLS policies)',
+      ]
     labels: [docs, task, high]
 
   - title: API & integration docs
