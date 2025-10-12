@@ -84,7 +84,11 @@ export default [
     },
   },
   {
-    files: ['**/*.test.{js,ts}', '**/__tests__/**/*.{js,ts}', 'src/__tests__/**/*.{js,ts}'],
+    files: [
+      '**/*.test.{js,ts}',
+      '**/__tests__/**/*.{js,ts}',
+      'src/__tests__/**/*.{js,ts}',
+    ],
     languageOptions: {
       parser: tsparser,
       parserOptions: {
