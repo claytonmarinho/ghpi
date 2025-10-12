@@ -19,10 +19,7 @@ export default {
   ],
   coverageReporters: ['text', 'lcov', 'html'],
   coverageDirectory: 'coverage',
-  testMatch: [
-    'src/__tests__/**/*.test.ts',
-    '**/?(*.)+(spec|test).ts',
-  ],
+  testMatch: ['src/__tests__/**/*.test.ts', '**/?(*.)+(spec|test).ts'],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
